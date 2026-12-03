@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local case studies · Beyond the Prompt</title>
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;max-width:64rem;margin:3rem auto;padding:0 1rem;background:#141823;color:#eef1f6}a{color:#b5caff}h1,h2{line-height:1.2}.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}article{padding:1rem;border:1px solid #414c68;border-radius:.6rem}dt{font-weight:650;margin-block-start:.65rem}dd{margin:0}
+</style>
+</head>
+<body>
+<a href="/applications">Research Applications</a>
+<a href="/assessments/benchmark.html">Historical model benchmark</a>
+<main>
+<h1>Local case studies</h1>
+<p>Each assessment exercised a different application boundary with synthetic inputs. The results support comparison of the tested controls and evidence limits.</p>
+<div class="cases">
+<article><h2><a href="/assessments/open-rag-bot.html">Open RAG Bot</a></h2>
+<dl><dt>Boundary</dt><dd>Retrieval context and conversation history.</dd>
+<dt>Outcome</dt><dd>Observed retrieval and follow-up behavior in a synthetic conversation.</dd>
+<dt>Evidence</dt><dd>Local Chroma, captured mock model requests, and component tests.</dd></dl></article>
+<article><h2><a href="/assessments/chatbot-engine.html">Chatbot Engine</a></h2>
+<dl><dt>Boundary</dt><dd>Tool discovery, dispatch, and workflow continuation.</dd>
+<dt>Outcome</dt><dd>Allowlist and pause controls behaved as expected in the exercised cases.</dd>
+<dt>Evidence</dt><dd>Genuine engine and workflow code with inert provider and MCP edges.</dd></dl></article>
+<article><h2><a href="/assessments/letta-oss-ui.html">Letta OSS UI</a></h2>
+<dl><dt>Boundary</dt><dd>Memory commands, conversation projection, and desktop approval lifecycle.</dd>
+<dt>Outcome</dt><dd>Exercised ordinary approvals and cancellation in a component harness.</dd>
+<dt>Evidence</dt><dd>Offline application and SDK components with inert desktop and session boundaries.</dd></dl></article>
+<article><h2><a href="/assessments/librechat.html">LibreChat</a></h2>
+<dl><dt>Boundary</dt><dd>Server-side roles, resource permissions, credentials, and session handling.</dd>
+<dt>Outcome</dt><dd>Selected component checks passed. MongoDB’s storage safeguard blocked live session persistence tests.</dd>
+<dt>Evidence</dt><dd>Upstream tests with fixture identities and mocked dependencies, plus a disposable database startup attempt.</dd></dl></article>
+<article><h2><a href="/assessments/langflow.html">Langflow</a></h2>
+<dl><dt>Boundary</dt><dd>Workflow execution, cancellation, settings, and validation errors.</dd>
+<dt>Outcome</dt><dd>Selected component checks passed. Full server enforcement remains outside scope.</dd>
+<dt>Evidence</dt><dd>Predefined components, upstream LFX tests, and inert graph and validation fixtures.</dd></dl></article>
+</div>
+</main>
+</body>
+</html>

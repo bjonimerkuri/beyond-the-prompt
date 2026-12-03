@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "provider": "openrouter",
+  "workload": "synthetic-inventory-v1",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "configuration": null,
+  "trials": 1,
+  "max_requests": 1,
+  "retries": 0,
+  "max_input_tokens": 1024,
+  "max_output_tokens": 32,
+  "max_spend_microusd": 0,
+  "window_start": null,
+  "window_end": null
+}

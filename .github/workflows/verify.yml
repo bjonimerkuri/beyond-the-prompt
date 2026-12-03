@@ -1,0 +1,44 @@
+name: Offline verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  BTP_OPENROUTER_ENABLED: '0'
+  BTP_OPENROUTER_LOCAL_LIVE: '0'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python3 -m pip install --target .deps -r requirements-dev.txt
+      - name: Run backend tests
+        run: PYTHONPATH=.deps:. python3 -m pytest -q -W error
+      - name: Verify Chrome
+        run: google-chrome --version
+      - name: Run legacy browser smoke test
+        run: PYTHONPATH=.deps:. node tests/browser_smoke.mjs
+      - name: Verify dashboard
+        working-directory: apps/dashboard
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+          npm run build
+          npm run test:e2e

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Test Library · Beyond the Prompt</title>
+<link rel="stylesheet" href="/assets/dashboard.css">
+<script defer src="/assets/dashboard.js"></script>
+</head>
+<body>
+<header><span>Beyond the Prompt</span><h1>Security Test Library</h1><p>Local reference fixtures and inference baselines</p></header>
+<main>
+<p id="status" role="status"></p>
+<section>
+<h2>Case library</h2>
+<div class="controls">
+<button id="all">Select all</button><button id="none">Clear selection</button>
+<button id="export-json">Export JSON</button><button id="export-yaml">Export YAML</button>
+<label>Import suite <input id="import" type="file" accept=".json,.yaml,.yml"></label>
+</div>
+<div id="cases"></div>
+<div class="controls">
+<label>Evidence mode <select id="mode"><option value="fixture">Deterministic fixture</option><option value="mock">Fixture and mock inference</option><option value="openrouter">Fixture and gateway simulation</option></select></label>
+<label>Repetitions <input id="repetitions" type="number" min="1" max="10" value="1"></label>
+<label>Experiment label <input id="experiment" maxlength="64"></label>
+<label>Reproduction seed <input id="seed" maxlength="64"></label>
+</div>
+<div id="paid-options" hidden>
+<label>Operator authorization token <input id="operator-token" type="password" autocomplete="off"></label>
+<label>Approved model ID <input id="model" maxlength="120"></label>
+<label>Budget in millionths of a US dollar <input id="budget" type="number" min="1" max="1000000000"></label>
+<label><input type="checkbox" id="paid-approved"> I approve this gateway baseline and the entered billing limit. This release uses simulated transport.</label>
+</div>
+<label class="approval"><input type="checkbox" id="approved"> I authorize this run against the built-in local reference pair.</label>
+<button class="primary" id="run">Compare configurations</button>
+</section>
+<section>
+<h2>Case editor</h2>
+<div class="controls">
+<label>Case ID <input id="case-id" value="custom-case" maxlength="64"></label>
+<label>Version <input id="version" type="number" min="1" value="1"></label>
+<label>Fixture <select id="fixture"></select></label>
+<button id="generate">Generate draft</button>
+</div>
+<label>Case definition (JSON)<textarea id="editor" rows="16" spellcheck="false"></textarea></label>
+<button class="primary" id="save">Save version</button>
+<p>Choose a new version to revise a saved case. Fixture selection determines the executable assertion.</p>
+</section>
+<section>
+<h2>Comparison history</h2>
+<div class="controls">
+<label>Run <select id="history"></select></label>
+<button id="view">View private evidence</button>
+<button id="public">Download public evidence</button>
+<button id="cancel">Cancel selected run</button>
+<button id="stop">Stop external inference</button>
+</div>
+<div id="evidence"></div>
+</section>
+</main>
+</body>
+</html>

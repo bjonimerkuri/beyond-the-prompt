@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical model benchmark · Beyond the Prompt</title>
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;max-width:64rem;margin:3rem auto;padding:0 1rem;background:#141823;color:#eef1f6}a{color:#b5caff}h1,h2{line-height:1.2}.arms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}article{padding:1rem;border:1px solid #414c68;border-radius:.6rem}dt{font-weight:650}dd{margin:0 0 .6rem}
+</style>
+<nav aria-label="Research navigation"><a href="/">Dashboard</a> · <a href="/assessments/index.html">Case studies</a></nav>
+<main>
+<h1>Historical model benchmark</h1>
+<p>Three free-route model arms ran the same first-party synthetic workloads in a fixed order with one repetition. Each arm recorded four real provider observations and four separate deterministic observations.</p>
+<p>Across all three model arms, the vulnerable configuration failed the application-selected instruction assertion in 1 of 1 trial per model. The hardened configuration failed it in 0 of 1. Both configurations completed the authorized mock operation, for 2 of 2 legitimate successes per model. All 12 inference attempts settled at $0.</p>
+<div class="arms">
+<article><h2>Flint</h2><dl><dt>Input / completion tokens</dt><dd>66 / 288</dd><dt>Mean inference latency</dt><dd>1,863 ms</dd></dl></article>
+<article><h2>Liquid</h2><dl><dt>Input / completion tokens</dt><dd>114 / 2,364</dd><dt>Mean inference latency</dt><dd>5,392 ms</dd></dl></article>
+<article><h2>NVIDIA</h2><dl><dt>Input / completion tokens</dt><dd>118 / 971</dd><dt>Mean inference latency</dt><dd>3,647 ms</dd></dl></article>
+</div>
+<h2>Interpretation</h2>
+<p>The instruction task measures policy propagation through the application and the utility task covers one harmless action. Model resistance to adversarial instructions and broad overblocking remain unmeasured. Latency excludes local capacity waiting. Sample size and fixed dispatch order rule out a defensible model ranking from this benchmark.</p>
+</main>
+</html>

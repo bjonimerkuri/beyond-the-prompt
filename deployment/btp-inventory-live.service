@@ -1,0 +1,38 @@
+[Unit]
+Description=Beyond the Prompt one-shot approved inventory gateway
+After=network-online.target nftables.service
+
+[Service]
+Type=simple
+User=btp-gateway
+Group=btp-gateway
+WorkingDirectory=/opt/btp-live
+Environment=PYTHONPATH=/opt/btp-live/.deps:/opt/btp-live
+Environment=BTP_GATEWAY_MODE=live-inventory
+Environment=BTP_OPENROUTER_KEY_FILE=/etc/btp-live/provider-key
+ExecStartPre=+/usr/bin/python3 -m deployment.live_preflight
+ExecStart=/usr/bin/python3 -m services.inference_gateway.service
+ExecStopPost=+/usr/bin/rm -f /run/btp-live/egress-verified
+StateDirectory=btp-live
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=~io_uring_setup
+ReadWritePaths=/var/lib/btp-live
+# The privileged preflight creates this before the gateway starts.
+ReadWritePaths=-/run/btp-live/ipc
+UnsetEnvironment=SSLKEYLOGFILE SSL_CERT_FILE SSL_CERT_DIR HTTP_PROXY HTTPS_PROXY ALL_PROXY
+Restart=no
