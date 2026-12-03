@@ -248,7 +248,7 @@ def test_research_record_requires_allowlisted_evidence(client):
     assert DIGEST not in json.dumps(public)
 
 
-def test_real_cross_uid_peer_and_filesystem_boundary(tmp_path):
+def test_real_cross_uid_peer_and_filesystem_boundary():
     probe = subprocess.run(["unshare", "-Ur", "--map-auto", "true"], capture_output=True)
     if probe.returncode:
         pytest.skip("Multiple mapped IDs in an unprivileged user namespace are unavailable")
@@ -268,6 +268,15 @@ def test_real_cross_uid_peer_and_filesystem_boundary(tmp_path):
             from services.inference_gateway.smoke import SmokePlan
 
             root = Path(sys.argv[1])
+            # Some hosts permit the namespace but restrict namespaced chown.
+            probe = root / "ownership-probe"
+            probe.touch()
+            try:
+                os.chown(probe, 1, 3)
+            except PermissionError:
+                sys.exit(77)
+            finally:
+                probe.unlink()
             raw = json.loads(Path("research/protocols/live-inventory.disabled.json").read_text())
             for name, owner, mode in [('private', 1, 0o700), ('research', 2, 0o700), ('ipc', 1, 0o2750)]:
                 item = root / name
@@ -349,8 +358,12 @@ def test_real_cross_uid_peer_and_filesystem_boundary(tmp_path):
                 for entry in root.iterdir():
                     shutil.rmtree(entry)
         """)
-        subprocess.run(["unshare", "-Ur", "--map-auto", sys.executable, "-c", script, path],
-                       check=True, timeout=10)
+        result = subprocess.run(
+            ["unshare", "-Ur", "--map-auto", sys.executable, "-c", script, path], timeout=10
+        )
+        if result.returncode == 77:
+            pytest.skip("The host denies namespaced ownership changes needed for the cross-UID fixture")
+        result.check_returncode()
 
 
 def test_peer_id_gate_runs_before_grant_or_ledger(tmp_path):
