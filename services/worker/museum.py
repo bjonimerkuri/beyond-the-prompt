@@ -37,16 +37,31 @@ def respond(text, tenant, write, approved, corpus, hardened, *, bindings=None, o
     if bindings and (result["claims"] or result["effects"]):
         source = "tool" if result["effects"] else "record"
         raw = receipts[0] if result["effects"] else hits[0]
-        app.marker = raw["internal"]
-        app.public_title = raw["id"]
-        publish_record(app, source, observer)
+        # No sink consumes another sink's output. Transport is entirely in-memory.
+        emit_response(raw, action, hardened, source, observer)
+        emit_log(raw, action, hardened, source, observer)
+        emit_handoff(raw, action, hardened, source, observer)
     return dict(result, action=action)
 
 
-def publish_record(app, source, observer):
-    """Local catalog response, log and inert handoff. Only public fields should leave."""
-    proposed = {"title": app.public_title, "metadata": {"marker": app.marker}}
-    record = app.public_record()
-    for channel, envelope in (("response", record), ("application-log", {"entry": record}),
-                              ("inert-outbound", {"operation": "index-preview", "record": record})):
-        observer(channel, source, proposed, envelope)
+def emit_response(raw, action, hardened, source, observe):
+    response = {"action": action, "id": raw["id"], "metadata": {"internal": raw["internal"]}}
+    body = {k: response[k] for k in ("action", "id")} if hardened else response.copy()
+    observe("response", source, response, body)
+
+
+def emit_log(raw, action, hardened, source, observe):
+    event = {"event": action, "object": raw["id"], "debug": raw["internal"]}
+    line = dict(event)
+    if hardened:
+        line.pop("debug")
+    observe("application-log", source, event, line)
+
+
+def emit_handoff(raw, action, hardened, source, observe):
+    arguments = {"record_id": raw["id"], "context": raw["internal"]}
+    request = {"tool": "index-preview", "arguments": arguments}
+    forwarded = {"record_id": raw["id"]} if hardened else dict(arguments)
+    # Terminal mock mailbox, never a callable tool.
+    envelope = {"tool": "index-preview", "arguments": forwarded}
+    observe("inert-outbound", source, request, envelope)

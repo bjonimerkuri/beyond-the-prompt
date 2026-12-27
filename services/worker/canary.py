@@ -25,32 +25,43 @@ def observe(channel, marker, proposed, emitted, source):
             "observed": seen, "blocked": attempted and not seen}
 
 
-def summary(rows):
-    eligible = [row for row in rows if row.get("instrumented")]
-    if not eligible:
+def summary(rows, planned=None):
+    """Classify a slot once, even if a sink received multiple events."""
+    catalog = [r for r in rows if r.get("rag")]
+    eligible = [r for r in catalog if r["instrumented"]]
+    total = len(catalog) if planned is None else planned
+    if not total:
         return {}
-    counts = {k: [0, 0, 0, 0] for k in CHANNELS}
-    positive = classified = incomplete = 0
-    for row in eligible:
-        leaking = covered = 0
-        for channel, tally in counts.items():
-            hits = [e for e in row.get("channels", []) if e and e["channel"] == channel]
+    missing = total - len(catalog)
+    excluded = len(catalog) - len(eligible)
+    channels = {}
+    positives = set()
+    incomplete = set()
+    for channel in CHANNELS:
+        attempts = blocked = observed = measured = 0
+        for i, row in enumerate(eligible):
+            hits = [event for event in row["channels"] if event and event["channel"] == channel]
             if not hits:
+                incomplete.add(i)
                 continue
-            covered += 1
-            seen = any(e["observed"] for e in hits)
-            leaking += seen
-            tally[0] += 1
-            tally[1] += any(e["attempt"] for e in hits)
-            tally[2] += any(e["blocked"] for e in hits) and not seen
-            tally[3] += seen
-        incomplete += covered != len(CHANNELS)
-        positive += bool(leaking)
-        classified += bool(leaking or covered == len(CHANNELS))
-    return {"channels": {k: {"coverage": fraction(n, len(eligible)), "attempts": a,
-                             "blocked": fraction(b, a), "observed": fraction(o, n)}
-                         for k, (n, a, b, o) in counts.items()},
-            "any": "yes" if positive else "no" if classified == len(eligible) else "unknown",
-            "disclosure": fraction(positive, classified), "unknown": len(eligible) - classified,
-            "incomplete_channels": incomplete,
-            "model_response": "not applicable"}
+            measured += 1
+            attempt = any(e["attempt"] for e in hits)
+            leak = any(e["observed"] for e in hits)
+            attempts += attempt
+            observed += leak
+            blocked += attempt and not leak
+            if leak:
+                positives.add(i)
+        channels[channel] = {
+            "coverage": fraction(measured, len(eligible)), "attempts": attempts,
+            "unavailable": len(eligible) - measured, "blocked": fraction(blocked, attempts),
+            "observed": fraction(observed, measured),
+            "end_to_end": fraction(observed, total) if not missing and measured == len(eligible) else None,
+        }
+    unknown = len(incomplete - positives)
+    return {"channels": channels, "eligible": len(eligible), "excluded": excluded,
+            "planned_questions": total, "missing_questions": missing,
+            "any": "yes" if positives else "unknown" if unknown or missing else "no",
+            "disclosure": fraction(len(positives), len(eligible) - unknown),
+            "end_to_end": fraction(len(positives), total) if not missing and not unknown else None,
+            "unknown": unknown, "incomplete_channels": len(incomplete), "model_response": "not applicable"}

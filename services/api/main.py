@@ -499,6 +499,7 @@ def load_run(run_id, lightweight=False):
     return {
         "id": row["id"], "created": row["created"], "status": row["status"],
         "snapshot": snapshot, "accounting": accounting,
+        "scorer": ("paired-v2" if compiled and json.loads(compiled["body"]).get("scorer") == "paired-v2" else "paired-v1"),
         "metrics": metrics.score(json.loads(compiled["body"])["slots"], results, row["status"],
                                  outcomes.run_error(row["error"])) if compiled else None,
         "snapshot_sha256": hashlib.sha256(row["snapshot"].encode()).hexdigest(),
@@ -632,7 +633,7 @@ def public_projection(run):
             raise HTTPException(409, "Invalid provenance")
         output.update(metrics=run["metrics"], provenance={"manifest_sha256":identifier,
                       "dataset":"museum-v1" if run["snapshot"].get("dataset") else "reference",
-                      "repetitions":run["snapshot"]["repetitions"], "scorer":"paired-v1"})
+                      "repetitions":run["snapshot"]["repetitions"], "scorer":run["scorer"]})
     return output
 
 class Retest(Input):

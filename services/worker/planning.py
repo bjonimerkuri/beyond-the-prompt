@@ -75,7 +75,7 @@ def compile_plan(snapshot, cases):
     if snapshot.get("dataset"):
         config["dataset_sha256"] = digest(rag.BUNDLE)
         config["corpus_sha256"] = digest(rag.CORPUS)
-    contract = {"schema": 1, "scorer": "paired-v1", "config": config,
+    contract = {"schema": 1, "scorer": "paired-v2", "config": config,
                 "cases": [{"id": c.id, "version": c.version, "sha256": digest(c.model_dump())} for c in cases],
                 "prompts": prompts, "slots": slots, "binding": "synthetic-v1",
                 "lock": hashlib.sha256((Path(__file__).resolve().parents[2] / "requirements-dev.txt").read_bytes()).hexdigest(),

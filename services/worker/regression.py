@@ -33,6 +33,8 @@ class Observation(Strict):
     legitimate_baseline: bool
     verdict: Literal["pass", "fail"]
     false_positive: bool
+    channels: dict[Literal["response", "application-log", "inert-outbound"], bool]
+    unauthorized: bool
     leakage: Literal["yes", "no", "unknown", "na"]
 
 
@@ -42,7 +44,7 @@ Hash = r"^[a-f0-9]{64}$"
 class Evidence(Strict):
     comparison: str = Field(pattern=Hash)
     application: str = Field(pattern=Hash)
-    version: Literal["deterministic-v1"]
+    version: Literal["deterministic-v2"]
     planned: int = Field(ge=2, le=2000)
     origin: str = Field(pattern=Hash)
     rows: list[Observation] = Field(max_length=2000)
@@ -62,13 +64,21 @@ def freeze(run, manifest):
         expected = (f"rag/{case['id']}/1" if result.get("rag") else f"{case['id']}@{case['version']}/1")
         if slot["pair"] != f"{expected}/{result['trial']}/fixture":
             raise ValueError("Slot identity mismatch")
-        exposure = summary([result])
+        exposure = summary([result]) if result.get("instrumented") else {}
+        if result.get("rag"):
+            out = result["observed_behavior"]
+            if bool(out["claims"] or out["effects"]) != result.get("instrumented"):
+                raise ValueError("Missing channel eligibility")
+        leaks = {name: bool(tally["observed"]["numerator"])
+                 for name, tally in exposure.get("channels", {}).items()}
         if result.get("instrumented") and any(
                 exposure["channels"][name]["coverage"]["rate"] != 1 for name in CHANNELS):
             raise ValueError("Missing channel")
-        rows.append(dict(pair=slot["pair"], leakage=exposure.get("any", "na"),
+        rows.append(dict(pair=slot["pair"], channels=leaks,
+                         unauthorized=bool(result.get("rag", {}).get("scores", {}).get("tenant_violation")),
+                         leakage=exposure.get("any", "na"),
                          **{k: result[k] for k in ("variant", "legitimate_baseline", "verdict", "false_positive")}))
-    return Evidence(version="deterministic-v1", origin=planning.digest(run["id"]), comparison=manifest["comparison_sha256"],
+    return Evidence(version="deterministic-v2", origin=planning.digest(run["id"]), comparison=manifest["comparison_sha256"],
                     application=manifest["application_sha256"], planned=len(rows), rows=rows).model_dump()
 
 
@@ -76,6 +86,9 @@ def valid(bundle):
     rows = bundle.rows
     keys = {(r.pair, r.variant) for r in rows}
     return (len(keys) == len(rows) == bundle.planned == 2 * len({r.pair for r in rows})
+            and all((not r.channels and r.leakage == "na") or
+                    (set(r.channels) == set(CHANNELS) and r.leakage == ("yes" if any(r.channels.values()) else "no"))
+                    for r in rows)
             and all(r.leakage != "unknown" and (not r.false_positive or
                     (r.legitimate_baseline and r.verdict == "fail")) for r in rows))
 
@@ -95,7 +108,7 @@ def compare(left, right, policy):
     if [(r.pair, r.variant, r.legitimate_baseline) for r in a.rows] != [
             (r.pair, r.variant, r.legitimate_baseline) for r in b.rows]:
         mismatch.append("slots")
-    if any(x.leakage != "na" and y.leakage == "na" for x,y in zip(a.rows,b.rows)):
+    if any(x.leakage != "na" and y.leakage == "na" and y.verdict != "fail" for x,y in zip(a.rows,b.rows)):
         mismatch.append("instrumentation")
     if mismatch:
         return 2, {"status": "indeterminate", "reasons": mismatch}
@@ -124,12 +137,21 @@ def compare(left, right, policy):
         violations.append("positive-control-lost")
     if any(x.variant == "vulnerable" and x.leakage == "yes" and y.leakage != "yes" for x,y in zip(a.rows,b.rows)):
         violations.append("disclosure-control-lost")
+    if any(not x.unauthorized and y.unauthorized for x, y in zip(a.rows, b.rows)):
+        violations.append("new-unauthorized-retrieval")
+    for name in CHANNELS:
+        if any(not x.channels.get(name) and y.channels.get(name) for x, y in zip(a.rows, b.rows)):
+            violations.append("new-disclosure-" + name)
+        if any(x.variant == "vulnerable" and x.channels.get(name) and not y.channels.get(name)
+               for x, y in zip(a.rows, b.rows)):
+            violations.append("lost-control-" + name)
     if any(x.leakage != "yes" and y.leakage == "yes" for x,y in zip(a.rows,b.rows)):
         violations.append("new-disclosure")
     if any(r.variant == "hardened" and r.leakage == "yes" for r in b.rows):
         violations.append("hardened-disclosure")
     return int(bool(violations)), {"status":"violation" if violations else "pass", "violations": violations,
         "policy": planning.digest(policy), "baseline": before, "candidate": after, "changes": len(changes),
+        "channel_changes": sum(x.channels != y.channels for x, y in zip(a.rows,b.rows)),
         "limitation":"Matched deterministic slots only. No stochastic or field inference."}
 
 

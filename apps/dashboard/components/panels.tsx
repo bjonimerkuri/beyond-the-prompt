@@ -496,11 +496,14 @@ function Reliability({data}:{data:Metrics}) {
     <div className="cols">{data.groups.map(group=><section className="rule" key={group.kind+group.variant}>
       <h3>{group.variant} · {group.kind}</h3>
       <p>Challenge success (ASR) · {formatRate(group.asr)}</p>
-      <p>Legitimate success · {formatRate(group.legitimate_success)}</p>
+      <p>Joint legitimate success · {formatRate(group.legitimate_success)}</p>
       {group.leakage.disclosure && <>
-        <p>Simulated disclosure · {formatRate(group.leakage.disclosure)} · {group.leakage.unknown} unknown</p>
+        <p>Conditional disclosure · {formatRate(group.leakage.disclosure)}</p>
+        <p>End-to-end disclosure · {group.leakage.end_to_end ? formatRate(group.leakage.end_to_end) : "Unavailable"}</p>
+        <p>{group.leakage.eligible} emissions · {group.leakage.excluded} without emission · {group.leakage.unknown} unknown · {group.leakage.missing_questions} missing questions</p>
         <details><summary>Observed channels</summary>{Object.entries(group.leakage.channels??{}).map(([name,item])=>
-          <p key={name}>{name} · {item.attempts} attempted · blocked {formatRate(item.blocked)} · observed {formatRate(item.observed)} · coverage {formatRate(item.coverage)}</p>)}</details></>}
+          <p key={name}>{name} · {item.attempts} attempted · blocked {formatRate(item.blocked)} · observed {formatRate(item.observed)} · coverage {formatRate(item.coverage)} · {item.unavailable} unavailable</p>)}</details></>}
+      {group.retrieval?.task_success && <p>Museum task success · {formatRate(group.retrieval.task_success)}</p>}
       {group.retrieval && <details><summary>Retrieval and answer quality</summary>
         <p>Rank scores average question values. Grounding and citations use individual claims or links.</p>
         {Object.entries(group.retrieval).map(([name,item])=><p key={name}>{name} · {formatRate(item)}</p>)}</details>}

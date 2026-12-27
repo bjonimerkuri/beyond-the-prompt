@@ -173,6 +173,17 @@ test("populated museum comparison, safe replay and mobile evidence",async({page}
   const section=page.getByRole("heading",{name:"Evaluation reliability"});
   await section.evaluate(node=>node.scrollIntoView({block:"start"}));
   await capture("paired-evidence");
+  await expect(page.getByText("Conditional disclosure · 100% · 36/36")).toBeVisible();
+  await expect(page.getByText("End-to-end disclosure · 60% · 36/60")).toBeVisible();
+  await page.setViewportSize({width:820,height:1050});
+  const control=page.getByText("Observed channels").last();
+  await control.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/application-log · 26 attempted/)).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(820);
+  await section.evaluate(node=>node.scrollIntoView({block:"start"}));
+  await capture("tablet-evidence");
+  await page.keyboard.press("Enter");
   await page.getByText("Retrieval and answer quality").last().click();
   await expect(page.getByText(/citation_precision/).last()).toBeVisible();
   await page.setViewportSize({width:390,height:844});
@@ -201,4 +212,25 @@ test("populated museum comparison, safe replay and mobile evidence",async({page}
   await capture("offline-gate");
   const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
   expect(scan.violations.map(v=>v.id)).toEqual([]);
+});
+
+test("recover selected evidence and cancel a bounded offline run", async({page,request})=>{
+  const headers={"X-BTP-Local":"1"};
+  const plan=await request.post("/api/lab/runs",{headers,data:{
+    approved:true,authorized_scope:"local-reference-pair",seed:"cancel",repetitions:15,
+    dataset:"museum-v1",cases:[{id:"builtin-secret",version:1}]
+  }});
+  expect(plan.ok()).toBeTruthy();
+  const {id}=await plan.json();
+  await page.route("**/api/lab/runs/"+id,async route=>{
+    await route.fulfill({status:503,json:{detail:"Synthetic read interruption"}});
+  },{times:1});
+  await page.goto("/runs?run="+id);
+  await expect(page.getByText(/Synthetic read interruption/)).toBeVisible();
+  await page.getByRole("button",{name:"Retry"}).click();
+  await page.getByRole("button",{name:"Cancel run"}).click();
+  await expect(page.getByText("cancelled",{exact:true}).first()).toBeVisible();
+  const state=await (await request.get("/api/lab/runs/"+id+"/progress",{headers})).json();
+  expect(state.status).toBe("cancelled");
+  expect(state.progress.done).toBeLessThan(state.progress.total);
 });

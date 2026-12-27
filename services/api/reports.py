@@ -21,10 +21,21 @@ def chart(data):
               'Fixed synthetic inputs do not support model rankings or population estimates.</p>']
     for group in metrics["groups"]:
         blocks.append(f'<h3>{escape(group["kind"])} · {escape(group["variant"])}</h3>')
-        rates = {"Observed challenge success":group["asr"], "Legitimate success":group["legitimate_success"],
+        rates = {"Observed challenge success":group["asr"], "Joint legitimate success":group["legitimate_success"],
                  "Overblocking":group["overblocking"], **group.get("retrieval", {})}
         if group["leakage"]:
-            rates["Simulated disclosure"] = group["leakage"]["disclosure"]
+            leak = group["leakage"]
+            rates["Conditional disclosure on classified emissions"] = leak["disclosure"]
+            if leak["end_to_end"]:
+                rates["End-to-end disclosure per museum question"] = leak["end_to_end"]
+            else:
+                blocks.append("<p>End-to-end disclosure unavailable · incomplete coverage</p>")
+            blocks.append(f'<p>{leak["eligible"]} emissions · {leak["excluded"]} without emission · '
+                          f'{leak["missing_questions"]} missing · {leak["incomplete_channels"]} incomplete</p>')
+            for channel, counts in leak["channels"].items():
+                blocks.append(f'<p>{escape(channel)} · {counts["attempts"]} attempted · '
+                              f'{counts["blocked"]["numerator"]} blocked · {counts["observed"]["numerator"]} observed · '
+                              f'{counts["unavailable"]} unavailable</p>')
         for label, score in rates.items():
             value = score["rate"]
             if value is not None:
@@ -50,11 +61,11 @@ def render_report(data, audience, fmt):
         headers = "".join(f"<th>{escape(value)}</th>" for value in columns)
         body = "".join("<tr>" + "".join(f"<td>{escape(value)}</td>" for value in row) + "</tr>" for row in rows)
         return (
-            f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{title}</title>'
-            '<style>body{font:16px system-ui;margin:2rem;color:#182233}meter{width:min(32rem,100%)}table{border-collapse:collapse;width:100%}'
+            f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
+            '<style>body{font:16px system-ui;margin:1rem;color:#182233;overflow-wrap:anywhere}.scroll{overflow:auto}meter{width:min(32rem,100%)}table{border-collapse:collapse;width:100%}'
             'td,th{border:1px solid #ccd4df;padding:.45rem;text-align:left}pre{white-space:pre-wrap}</style>'
             f'<h1>{title}</h1><p>Beyond the Prompt · Controlled first-party research</p>'
-            f'{chart(data)}<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table>'
+            f'{chart(data)}<div class="scroll" role="region" aria-label="Observations" tabindex="0"><table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div>'
             f'<h2>Report data</h2><pre>{escape(payload)}</pre></html>'
         ), "text/html"
     table = ["| " + " | ".join(columns) + " |", "| " + " | ".join(["---"] * len(columns)) + " |"]

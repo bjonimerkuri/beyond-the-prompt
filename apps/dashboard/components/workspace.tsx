@@ -26,6 +26,7 @@ export function Workspace({section}: {section: string}) {
   const [run,setRun] = useState<Run>();
   const [operator,setOperator] = useState("");
 
+  const [retry,setRetry] = useState(0);
   const [page,setPage] = useState(0);
   const reload = useCallback(async () => {
     const [platform,runs,library,fixtures] = await Promise.all([
@@ -39,10 +40,10 @@ export function Workspace({section}: {section: string}) {
     const initial = new URLSearchParams(window.location.search).get("run");
     const load = async () => {
       await reload();
-      if (initial && /^[a-z0-9]{1,64}$/.test(initial) && detailViews.includes(section)) setRunId(initial);
+      if (!page && initial && /^[a-z0-9]{1,64}$/.test(initial) && detailViews.includes(section)) setRunId(initial);
     };
     void load().catch(reason => setError(reason.message));
-  },[reload,section]);
+  },[page,reload,section]);
 
   useEffect(() => {
     if (runId || !data?.runs.some(item => active(item.status))) return;
@@ -83,7 +84,7 @@ export function Workspace({section}: {section: string}) {
     }
     void poll();
     return () => {current=false; clearTimeout(timer);};
-  },[reload,runId,section]);
+  },[reload,runId,section,retry]);
 
   const action = (task: () => Promise<void>) => {
     setNotice(""); setError("");
@@ -115,7 +116,7 @@ export function Workspace({section}: {section: string}) {
       <main id="main" className="content" tabIndex={-1}>
         <div className="title-row"><div><div className="eyebrow">Research console</div><h1>{meta.label}</h1><p>{meta.detail}</p></div>
           {section === "overview" && <Link href="/experiments" className="button button-default inline-flex items-center gap-2"><Plus size={16}/>New experiment</Link>}</div>
-        {error && <div className="message error" role="alert">{error} <Button className="ml-2" onClick={() => action(reload)}>Retry</Button></div>}
+        {error && <div className="message error" role="alert">{error} <Button className="ml-2" onClick={() => {setError(""); if(runId) setRetry(n=>n+1); else action(reload);}}>Retry</Button></div>}
         {notice && <div className="message" role="status">{notice}</div>}
         {!data && !error && <Card><p role="status">Loading workspace…</p></Card>}
         {data && <>
@@ -149,8 +150,8 @@ export function Workspace({section}: {section: string}) {
                 <Button disabled={!page} onClick={()=>{setPage(page-1);setRunId("");}}>Newer</Button>
                 <span>Page {page+1}</span>
                 <Button disabled={data.runs.length<200} onClick={()=>{setPage(page+1);setRunId("");}}>Older</Button></div>}
-              <RunPicker runs={data.runs} id={runId} select={id => {setRunId(id);setRun(undefined);}}/>
-              {section === "runs" && !runId && <RunsTable runs={data.runs} select={id => {setRunId(id);setRun(undefined);}}/>}
+              <RunPicker runs={data.runs} id={runId} select={id => {setRunId(id);setRun(undefined);setError("");}}/>
+              {section === "runs" && !runId && <RunsTable runs={data.runs} select={id => {setRunId(id);setRun(undefined);setError("");}}/>}
             </Panel>
             {run && run.id === runId ? <RunDetails key={run.id} run={run} view={section} action={action} reload={runReload}/> :
               runId ? !error && <p role="status">Loading selected run…</p> :
