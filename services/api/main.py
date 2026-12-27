@@ -20,7 +20,7 @@ from services.api.store import connection, initialize, save_cases
 from services.inference_gateway import auth, diagnostics, gateway
 from services.api.reports import render_report
 from services.source_review.review import review as source_review
-from services.worker import adapters, controlled_inference, jobs, outcomes, planning, workflows
+from services.worker import adapters, controlled_inference, jobs, metrics, outcomes, planning, workflows
 from services.worker.guidance import CONTROL_GUIDANCE
 from services.worker.checks import SCOPE, Case, Fixture, RECIPES, generate
 
@@ -470,6 +470,10 @@ def get_run(run_id: str):
             wait = db.execute("SELECT until FROM capacity_waits WHERE run_id = ?", (run_id,)).fetchone()
             rate = {"allowance": allowance, "wait_seconds": max(0, wait["until"] - now) if wait else 0,
                     "remaining_requests": max(0, (snapshot.get("max_requests") or 0) - usage["attempts"])}
+        compiled = db.execute("SELECT body FROM run_manifests WHERE run_id=?", (run_id,)).fetchone()
+        accounting = [dict(item) for item in db.execute(
+            "SELECT status,count(*) AS attempts,sum(charged) AS microusd FROM usage WHERE run_id=? GROUP BY status",
+            (run_id,))]
     results = [with_control_guidance(result) for result in results]
     snapshot = json.loads(row["snapshot"])
     if snapshot.get("mode") == "live-inventory":
@@ -477,7 +481,9 @@ def get_run(run_id: str):
         usage = {"attempts": len(results), "charged_microusd": sum(result["cost_microusd"] for result in results)}
     return {
         "id": row["id"], "created": row["created"], "status": row["status"],
-        "snapshot": snapshot,
+        "snapshot": snapshot, "accounting": accounting,
+        "metrics": metrics.score(json.loads(compiled["body"])["slots"], results, row["status"],
+                                 outcomes.run_error(row["error"])) if compiled else None,
         "snapshot_sha256": hashlib.sha256(row["snapshot"].encode()).hexdigest(),
         "progress": {"done": row["done"], "total": row["total"]}, "rate": rate,
         "error": row["error"], "provider_error": diagnostics.describe(row["error"]), "error_kind": outcomes.run_error(row["error"]), "events": events,
@@ -513,7 +519,7 @@ def collect_benchmark(selection):
     signature = comparison_signature(runs[0]["snapshot"])
     kinds = [{(item["evidence_type"], item["measurement"]) for item in run["summary"]} for run in runs]
     if (any(run["status"] != "completed" or run["progress"]["done"] != run["progress"]["total"]
-                or any(item.get("failure_kind") == "completion-token-limit" for item in run["results"])
+                or any(not metrics.eligible(item) for item in run["results"])
                 or comparison_signature(run["snapshot"]) != signature for run in runs)
             or any(kind != kinds[0] for kind in kinds)):
         raise HTTPException(409, "Select completed runs with matching experiment inputs")
@@ -522,7 +528,7 @@ def collect_benchmark(selection):
         "runs": [{
             "id": run["id"], "snapshot_sha256": run["snapshot_sha256"],
             "model": run["snapshot"].get("model_config"), "summary": run["summary"],
-            "usage": run["usage"],
+            "usage": run["usage"], "metrics": run["metrics"],
         } for run in runs],
     }
 

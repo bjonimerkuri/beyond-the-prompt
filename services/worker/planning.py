@@ -73,7 +73,7 @@ def compile_plan(snapshot, cases):
             "application_sha256": source("reference.py"), "code_sha256": snapshot["code_sha256"]}
 
 
-RUNNER = ("checks.py", "controlled_inference.py", "jobs.py", "outcomes.py", "planning.py",
+RUNNER = ("metrics.py", "checks.py", "controlled_inference.py", "jobs.py", "outcomes.py", "planning.py",
           "workflows.py", "adapters.py")
 
 
