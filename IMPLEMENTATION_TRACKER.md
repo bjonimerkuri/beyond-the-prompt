@@ -1,0 +1,15 @@
+# v0.2.0 local implementation log
+
+Local branch dev/v0.2.0-offline from clean v0.1.0 (7fa9266). Private parent is not a Git checkout. Only installed dependencies reused locally after comparing npm locks. No private store, research files or credentials belong here. No remote operations or activation.
+
+| Phase | Acceptance | Progress |
+|---|---|---|
+| A | Characterize paired evidence, safeguards, legacy reads | 203 passed (17.89 s), legacy Chrome, lint, types, build and 5 Playwright passed. Three added characterization tests passed. |
+| B | Atomic v5 migration, compiler, slots, safe draft | pending |
+| C | Matched denominators, uncertainty reference vectors | pending |
+| D | 60 reviewed synthetic questions, independent assertions | pending |
+| E | Instrumented response, log and inert outbound observations | pending |
+| F | Frozen deterministic regression, CLI codes 0–3, demo | pending |
+| G | Nine surfaces, populated browser verification, documentation and release review | pending |
+
+Decision log and verification follow. Operator label review and release authorization remain outstanding.
