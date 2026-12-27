@@ -12,7 +12,7 @@ from typing import Literal
 import yaml
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from services.api import research
@@ -20,7 +20,7 @@ from services.api.store import connection, initialize, save_cases
 from services.inference_gateway import auth, diagnostics, gateway
 from services.api.reports import render_report
 from services.source_review.review import review as source_review
-from services.worker import adapters, controlled_inference, jobs, outcomes, workflows
+from services.worker import adapters, controlled_inference, jobs, outcomes, planning, workflows
 from services.worker.guidance import CONTROL_GUIDANCE
 from services.worker.checks import SCOPE, Case, Fixture, RECIPES, generate
 
@@ -102,7 +102,15 @@ class RunRequest(Input):
     approved: Literal[True]
     cases: list[CaseRef] = Field(min_length=1, max_length=100)
     mode: Literal["fixture", "mock", "openrouter", "openrouter-local"] = "fixture"
-    repetitions: int = Field(default=1, ge=1, le=10)
+    repetitions: int = Field(default=1, ge=1, le=50)
+    plan_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def limits(self):
+        if self.mode not in {"fixture", "mock"} and self.repetitions > 10:
+            raise ValueError("Gateway repetition limit")
+        return self
+
     seed: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,64}$")
     model: str | None = Field(default=None, max_length=120)
     paid_approved: bool = False
@@ -665,3 +673,59 @@ async def create_research_finding(request: Request):
 @app.get("/api/research-findings/{identifier}/disclosure")
 def disclosure_draft(identifier: int):
     return file_export(research.disclosure(identifier), "json", "disclosure-draft")
+class Draft(Input):
+    cases: list[CaseRef] = Field(min_length=1, max_length=100)
+    mode: Literal["fixture", "mock"] = "fixture"
+    seed: str = Field(pattern=r"^[a-z0-9-]{1,64}$")
+    repetitions: int = Field(default=1, ge=1, le=50)
+    time_limit_seconds: int = Field(default=120, ge=1, le=600)
+
+
+def preview(draft):
+    data = RunRequest(**draft.model_dump(), authorized_scope=SCOPE, approved=True)
+    return jobs.enqueue(data, resolve_cases(data.cases), preview=True)
+
+
+@app.get("/api/presets")
+def presets():
+    return {**planning.PRESETS, "Full Offline Evaluation": list(RECIPES)}
+
+
+@app.post("/api/preview")
+async def preview_plan(request: Request):
+    manifest = await run_in_threadpool(preview, await parse(request, Draft))
+    return {"plan_digest": planning.digest(manifest), "slots": len(manifest["slots"]), "provider_requests": 0}
+
+
+@app.get("/api/runs/{run_id}/manifest")
+def manifest_export(run_id: str):
+    with connection() as db:
+        row = db.execute("SELECT body,digest FROM run_manifests WHERE run_id=?", (run_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Legacy or unavailable manifest")
+    body = json.loads(row["body"])
+    if planning.digest(body) != row["digest"]:
+        raise HTTPException(409, "Manifest integrity check failed")
+    return {"manifest": body, "digest": row["digest"]}
+
+
+class Envelope(Input):
+    manifest: dict
+    digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+@app.post("/api/replay")
+async def replay(request: Request):
+    bundle = await parse(request, Envelope)
+    source = bundle.manifest
+    try:
+        config = source["config"]
+        draft = Draft(cases=[{"id": c["id"], "version": c["version"]} for c in source["cases"]],
+                      **{key: config[key] for key in Draft.model_fields if key != "cases"})
+        compiled = await run_in_threadpool(preview, draft)
+        if planning.digest(compiled) != bundle.digest or planning.digest(source) != bundle.digest:
+            raise ValueError
+    except (KeyError, TypeError, ValueError, RecursionError):
+        raise HTTPException(409, "Offline workload cannot be reproduced from installed artifacts") from None
+    return {**draft.model_dump(), "plan_digest": bundle.digest}
+

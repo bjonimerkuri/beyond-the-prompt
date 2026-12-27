@@ -130,10 +130,37 @@ def save_cases(db, cases):
             raise ValueError("Case versions are immutable. Choose a new version.")
 
 
+
+V5 = '''
+CREATE TABLE IF NOT EXISTS dataset_releases(
+ name TEXT PRIMARY KEY, digest TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS run_manifests(
+ run_id TEXT PRIMARY KEY REFERENCES jobs(id), digest TEXT NOT NULL, comparison TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS planned_slots(
+ run_id TEXT REFERENCES run_manifests(run_id), position INTEGER, pair_key TEXT NOT NULL, variant TEXT NOT NULL,
+ PRIMARY KEY(run_id,position), UNIQUE(run_id,pair_key,variant));
+CREATE TABLE IF NOT EXISTS observation_events(
+ run_id TEXT, position INTEGER, sequence INTEGER, body TEXT NOT NULL, PRIMARY KEY(run_id,position,sequence),
+ FOREIGN KEY(run_id,position) REFERENCES planned_slots(run_id,position));
+CREATE TABLE IF NOT EXISTS regression_baselines(
+ digest TEXT PRIMARY KEY, run_id TEXT REFERENCES run_manifests(run_id), body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS regression_reports(
+ digest TEXT PRIMARY KEY, baseline TEXT REFERENCES regression_baselines(digest),
+ candidate TEXT REFERENCES run_manifests(run_id), body TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS usage_run ON usage(run_id);
+''' + "".join(f'''CREATE TRIGGER IF NOT EXISTS freeze_{table}_{op} BEFORE {op} ON {table}
+BEGIN SELECT RAISE(ABORT, 'immutable evidence'); END;
+''' for table in ("dataset_releases", "run_manifests", "planned_slots", "observation_events",
+                  "regression_baselines", "regression_reports") for op in ("UPDATE", "DELETE"))
+
+
 def initialize():
     with connection() as db:
         revision = db.execute("PRAGMA user_version").fetchone()[0]
-        if revision > 4:
+        if revision > 5:
             raise RuntimeError("Unsupported evidence schema")
-        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nPRAGMA user_version = 4; COMMIT;")
+        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + V5)
         save_cases(db, [generate(fixture, f"builtin-{fixture}") for fixture in RECIPES])
+        if db.execute("PRAGMA foreign_key_check").fetchone():
+            raise RuntimeError("Evidence integrity check failed")
+        db.execute("PRAGMA user_version = 5")

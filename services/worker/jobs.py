@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from services.api.store import connection, private_directory
 from services.inference_gateway import auth, gateway, ipc
-from services.worker import adapters, checks, controlled_inference, outcomes, reference, workflows
+from services.worker import adapters, checks, controlled_inference, outcomes, planning, reference, workflows
 
 PROVIDER_MODES = {"openrouter", "openrouter-local"}
 MAX_QUEUE = 16
@@ -25,7 +25,7 @@ def timestamp():
 
 
 def load_code_digest():
-    files = [adapters.__file__, checks.__file__, outcomes.__file__, reference.__file__,
+    files = [planning.__file__, adapters.__file__, checks.__file__, outcomes.__file__, reference.__file__,
              gateway.__file__, ipc.__file__, controlled_inference.__file__, workflows.__file__, __file__]
     return hashlib.sha256(b"".join(
         hashlib.sha256(Path(path).read_bytes()).digest() for path in files
@@ -49,7 +49,7 @@ def worker_lock():
         os.close(fd)
 
 
-def enqueue(data, cases, *, transaction=None, plan=None):
+def enqueue(data, cases, *, transaction=None, plan=None, preview=False):
     config = None
     if data.mode in PROVIDER_MODES:
         config = gateway.settings(data.model)
@@ -97,7 +97,13 @@ def enqueue(data, cases, *, transaction=None, plan=None):
         "time_limit_seconds": data.time_limit_seconds,
         "experiment": data.experiment,
     }
-    total = data.repetitions * (2 * (len(cases) + len(probes)) + (data.mode != "fixture" and not data.security_probes))
+    manifest = planning.compile_plan(snapshot, cases)
+    total = len(manifest["slots"])
+    snapshot["manifest_sha256"] = planning.digest(manifest)
+    if preview:
+        return manifest
+    if data.plan_digest and data.plan_digest != snapshot["manifest_sha256"]:
+        raise gateway.GatewayError("plan-changed")
     with (connection() if transaction is None else nullcontext(transaction)) as db:
         if transaction is None:
             db.execute("BEGIN IMMEDIATE")
@@ -116,6 +122,7 @@ def enqueue(data, cases, *, transaction=None, plan=None):
         db.execute("INSERT INTO jobs(id, total, deadline) VALUES (?, ?, ?)", (
             run_id, total, time.time() + data.time_limit_seconds,
         ))
+        planning.persist(db, run_id, manifest)
     return {"id": run_id, "status": "queued"}
 
 
@@ -282,12 +289,10 @@ async def execute_job(row):
             raise gateway.GatewayError("execution-profile-changed")
         cases = [checks.Case.model_validate(record) for record in snapshot["cases"]]
         provider = select_provider(snapshot)
-        paired = [(case, hardened, False) for case in cases for hardened in (False, True)]
         security = snapshot.get("security_protocol") == "benign-controls-v1"
-        steps = paired + ([(None, False, True)] if provider and not security else [])
-        if snapshot["mode"] == "openrouter-local":
-            steps += [(case, hardened, True) for case, hardened, _ in paired
-                      if security or controlled_inference.supported(case.synthetic_fixture)]
+        steps = planning.schedule(cases, snapshot)
+        if snapshot.get("manifest_sha256") and planning.digest(planning.compile_plan(snapshot, cases)) != snapshot["manifest_sha256"]:
+            raise gateway.GatewayError("execution-profile-changed")
         for trial in range(1, snapshot["repetitions"] + 1):
             for offset, (case, hardened, inference) in enumerate(steps):
                 position = (trial - 1) * len(steps) + offset
