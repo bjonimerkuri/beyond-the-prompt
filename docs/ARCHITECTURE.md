@@ -55,3 +55,11 @@ flowchart LR
     Projection --> Dashboard
     Operator[Operator-controlled CLI] --> Docker[Offline Docker target profile]
 ```
+
+## v0.2.0 offline execution
+
+The dashboard sends the fixture or mock draft to POST /api/preview. The API resolves versioned case references and uses jobs.enqueue in preview mode without writing a job. The same planning.schedule drives compilation and execution. A digest pins canonical UTF-8 JSON with sorted keys, compact separators and ordered arrays. The manifest references immutable case content by SHA-256, installed dataset and corpus digests, a role-keyed prompt dictionary for inference slots, configuration, application and runner hashes and the Python dependency lock. Source bytes must match. The separate approval snapshot owns timestamps, labels and authority.
+
+Queue creation stores runs, jobs, run_manifests and planned_slots in one transaction. The museum bundle is inserted in dataset_releases with an identity conflict check. Per-trial observation_events commit beside trial and progress. Immutable regression_baselines and regression_reports store local comparisons. SQLite revision 5 protects these six relations from updates and deletes. Operator filesystem access is still authoritative.
+
+GET /api/runs/{id}/progress omits results and reviews. The UI refreshes lightweight state until terminal, then loads complete evidence once, rendering trials in groups of 60. GET /api/history/{offset} serves 200 rows. Public reports project only compiled evidence and summary fields. POST /api/replay recompiles a bounded manifest locally. The returned offline draft has no scope grant or approval. POST /api/runs/{id}/baseline and POST /api/regression share a deterministic comparison function with the offline CLI. Read the [operator guide](OFFLINE_V0.2.0.md) before migrating.

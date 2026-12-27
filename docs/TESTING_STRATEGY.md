@@ -26,3 +26,7 @@ Readiness coverage checks immutable inert application registration, rejection of
 ## Release review
 
 Validate the clean source export using a fresh evidence directory, with live inference disabled. Run Python tests with warnings treated as errors, the legacy browser smoke test, the dashboard lint and type checks, the production build, and Playwright with local Google Chrome. Playwright covers the offline evaluation and report path and route layout checks at 1440 and 390 pixels. Target-specific assessments retain their own private logs and pinned revisions. See [release verification](RELEASE_VERIFICATION.md).
+
+## v0.2.0 regression scope
+
+Run the existing Pytest, legacy Chrome, lint, type, build and Playwright commands. Additional cases cover transactional schema failure and backup restore, immutable slots, forged replay, scripted rubric agreement, independent rank and interval vectors, missing collectors, offline gates and all preset previews. Run the [offline demonstration](OFFLINE_V0.2.0.md) to exercise two complete synthetic jobs. BTP_CAPTURE_V2=1 on the dashboard Playwright run refreshes only synthetic workflow images. Review screenshots before any distribution. Automated accessibility samples do not replace assistive technology testing.

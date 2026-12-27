@@ -25,3 +25,9 @@ E — Observe synthetic catalog emissions before persistence. Six focused tests 
 F — Freeze reviewed deterministic bundles and compare pinned inputs offline. Two 132-slot demo runs passed. Integration found missing legacy evidence labels and failure-kind handling. Corrected both and verified 11 focused jobs and CLI tests including all exit codes. Full run due after G.
 
 G — Integrate planner, paired metrics, gated comparison and bounded refresh across the dashboard. 220 backend and 6 Chrome tests passed including desktop, mobile and axe samples. Lint, types and production build passed. Fixed retest pagination spillover, trial visibility, draft label comparison and selector issue found in integration. Documentation and final checks follow.
+
+## Final review
+
+The safety pass added strict slot identity and origin checks, incomplete-channel rejection even on leaking slots, SQLite recursive trigger enforcement, ledger status display, and a separate backup restoration test. Final local verification passed 223 Python tests and six browser tests, legacy smoke, lint, types, production build and the two-run demo. See docs/V0.2.0_VERIFICATION.md for methods, performance, limitations and approval gates.
+
+The offline integration is ready for review. No private production data migration, remote work or model execution. Keep the dataset provisional until human review.

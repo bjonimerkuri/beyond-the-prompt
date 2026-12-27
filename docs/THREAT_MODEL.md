@@ -23,3 +23,9 @@ A research application registration is inert metadata. No URL is fetched and no 
 ## Publication boundary
 
 The candidate export uses an explicit source allowlist and standalone case summaries. The private workspace contains original assessments, source revisions, raw evidence, and reports for separate review. The loopback interface is an operator tool. Access to the workstation or its research account conveys access to private data.
+
+## Offline artifacts and review
+
+A manifest hash establishes byte consistency, not trust in an author. The importer resolves installed allowlisted fixtures and requires a full local digest match. It cannot dispatch messages from a file. Baselines and policies must be pinned separately in a trusted job. Same-user attackers can replace evidence or binaries. Do not run untrusted scorer code or treat a candidate-provided artifact as an attestation.
+
+The museum application sees synthetic questions and corpus fields, never relevance or action labels. Markers are derived per run, source, question, tenant and trial, shared within the matched pair. They are synthetic and predictable given internal identifiers. Only boolean observations and channel/source categories persist. Bounded exact matching does not establish absence of encoded or transformed values. No real external sink exists. The operator must keep private manifests, bundles, databases and notes outside Git.

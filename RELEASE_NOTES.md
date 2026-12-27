@@ -1,3 +1,9 @@
+# v0.2.0 | Local draft
+
+Reproduce an approved offline experiment, evaluate 60 fictional catalog questions and compare a matched candidate with a frozen deterministic baseline. The dashboard shows conditional rates, observation coverage, paired control changes and measured synthetic disclosures. Public charts and JSON use the same summaries.
+
+Requires SQLite schema 5. [Back up before migration](docs/OFFLINE_V0.2.0.md). The question labels await human review. The release does not include a new real-model benchmark or judge validation. No authorization for publication has been granted.
+
 # v0.1.0
 
 The initial release candidate contains a local synthetic security evaluation lab with versioned cases, paired application configurations, independent assertions, durable runs, and private and public report views.

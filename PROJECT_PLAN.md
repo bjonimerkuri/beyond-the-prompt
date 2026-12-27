@@ -196,3 +196,7 @@ The local publication repository adds a public landing page, contribution and se
 ## Final release decisions
 
 The original project code and documentation are MIT licensed under Copyright © 2026 Bjoni Merkuri. Third-party materials retain their applicable terms. The initial source-only version is v0.1.0. The GitHub repository is planned as private for verification before a separately approved public release.
+
+## v0.2.0 integration candidate
+
+The approved offline A–G scope is recorded in [the local implementation log](IMPLEMENTATION_TRACKER.md). The running system uses the existing single asyncio worker and SQLite rather than requiring additional services. New deterministic runs fix the desk input edition because rotating inputs confounds repetition. Legacy provider schedules remain unchanged. The regression CLI requires independent pinned hashes and rejects same-run comparisons. Optional live judging and new providers are deferred. See the [reproduction and migration guide](docs/OFFLINE_V0.2.0.md).

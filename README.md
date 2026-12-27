@@ -4,6 +4,14 @@ Beyond the Prompt is a local AI application security research lab. It helps engi
 
 ![Dashboard overview from a fresh synthetic Chrome session](docs/screenshots/overview.png)
 
+## v0.2.0 offline candidate
+
+[Reproduce the evaluation](docs/OFFLINE_V0.2.0.md) · [Measured report](docs/examples/museum.json) · [Community feedback](docs/COMMUNITY_FEEDBACK_V0.2.0.md) · [Release review](docs/V0.2.0_VERIFICATION.md)
+
+After installing Python dependencies, run `PYTHONPATH=.deps:. python3 scripts/offline-demo.py`. It runs two matched first-party evaluations and checks the regression gate. No model service is contacted. Read the migration instructions before using an existing database.
+
+![Paired synthetic catalog results](docs/screenshots/paired-evidence.png)
+
 ## Quick start
 
 Use Linux, Python 3.12 and Node 22. The offline demo requires no provider account, API key or Docker. Installation fetches dependencies. The demo runs on loopback.
