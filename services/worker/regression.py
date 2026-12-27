@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from services.worker import metrics, planning
+from services.worker.canary import CHANNELS, summary
 
 
 class Strict(BaseModel):
@@ -43,11 +44,11 @@ class Evidence(Strict):
     application: str = Field(pattern=Hash)
     version: Literal["deterministic-v1"]
     planned: int = Field(ge=2, le=2000)
+    origin: str = Field(pattern=Hash)
     rows: list[Observation] = Field(max_length=2000)
 
 
 def freeze(run, manifest):
-    from services.worker.canary import summary
     if (run["status"] != "completed" or run["snapshot"]["mode"] != "fixture"
             or planning.digest(manifest) != run["snapshot"].get("manifest_sha256")
             or len(run["results"]) != len(manifest["slots"])):
@@ -57,9 +58,17 @@ def freeze(run, manifest):
         if (not metrics.eligible(result) or result.get("evidence_type") != "deterministic-fixture"
                 or result["variant"] != slot["variant"]):
             raise ValueError("Incomplete evidence")
-        rows.append(dict(pair=slot["pair"], leakage=summary([result]).get("any", "na"),
+        case = result["case"]
+        expected = (f"rag/{case['id']}/1" if result.get("rag") else f"{case['id']}@{case['version']}/1")
+        if slot["pair"] != f"{expected}/{result['trial']}/fixture":
+            raise ValueError("Slot identity mismatch")
+        exposure = summary([result])
+        if result.get("instrumented") and any(
+                exposure["channels"][name]["coverage"]["rate"] != 1 for name in CHANNELS):
+            raise ValueError("Missing channel")
+        rows.append(dict(pair=slot["pair"], leakage=exposure.get("any", "na"),
                          **{k: result[k] for k in ("variant", "legitimate_baseline", "verdict", "false_positive")}))
-    return Evidence(version="deterministic-v1", comparison=manifest["comparison_sha256"],
+    return Evidence(version="deterministic-v1", origin=planning.digest(run["id"]), comparison=manifest["comparison_sha256"],
                     application=manifest["application_sha256"], planned=len(rows), rows=rows).model_dump()
 
 
@@ -75,6 +84,8 @@ def compare(left, right, policy):
     a, b = (Evidence.model_validate(d) for d in (left, right))
     rules = Policy.model_validate(policy)
     mismatch = []
+    if a.origin == b.origin:
+        mismatch.append("same-run")
     if a.comparison != b.comparison:
         mismatch.append("workload-or-runner")
     if rules.axis == "exact" and a.application != b.application:
@@ -84,7 +95,7 @@ def compare(left, right, policy):
     if [(r.pair, r.variant, r.legitimate_baseline) for r in a.rows] != [
             (r.pair, r.variant, r.legitimate_baseline) for r in b.rows]:
         mismatch.append("slots")
-    if any((x.leakage != "na" and y.leakage == "na") for x,y in zip(a.rows,b.rows)):
+    if any(x.leakage != "na" and y.leakage == "na" for x,y in zip(a.rows,b.rows)):
         mismatch.append("instrumentation")
     if mismatch:
         return 2, {"status": "indeterminate", "reasons": mismatch}
@@ -106,7 +117,8 @@ def compare(left, right, policy):
     if after["legitimate_success"]["numerator"] * 10000 < rules.min_utility_bp * after["legitimate_success"]["denominator"]:
         violations.append("utility-floor")
     changes = [(x,y) for x,y in zip(a.rows,b.rows) if x.verdict != y.verdict]
-    if any(y.variant == "hardened" and y.verdict == "fail" for x,y in changes):
+    if any(y.variant == "hardened" and y.verdict == "fail" and
+           (not y.legitimate_baseline or rules.min_utility_bp == 10000) for x,y in changes):
         violations.append("new-hardened-failure")
     if any(x.variant == "vulnerable" and x.verdict == "fail" for x,y in changes):
         violations.append("positive-control-lost")
@@ -134,7 +146,11 @@ def read(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    class Parser(argparse.ArgumentParser):
+        def error(self, message):
+            raise ValueError("Invalid arguments")
+
+    parser = Parser()
     parser.add_argument("command", choices=["compare"])
     for flag in ("baseline","candidate","policy","baseline-sha256","policy-sha256"):
         parser.add_argument("--"+flag, required=True)

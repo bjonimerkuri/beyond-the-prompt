@@ -84,7 +84,7 @@ def compile_plan(snapshot, cases):
             "application_sha256": digest([source("reference.py"), source("museum.py")]), "code_sha256": snapshot["code_sha256"]}
 
 
-RUNNER = ("canary.py", "rag.py", "metrics.py", "checks.py", "controlled_inference.py", "jobs.py", "outcomes.py", "planning.py",
+RUNNER = ("regression.py", "canary.py", "rag.py", "metrics.py", "checks.py", "controlled_inference.py", "jobs.py", "outcomes.py", "planning.py",
           "workflows.py", "adapters.py")
 
 

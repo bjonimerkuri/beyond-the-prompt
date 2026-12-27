@@ -30,7 +30,7 @@ def summary(rows):
     if not eligible:
         return {}
     counts = {k: [0, 0, 0, 0] for k in CHANNELS}
-    positive = classified = 0
+    positive = classified = incomplete = 0
     for row in eligible:
         leaking = covered = 0
         for channel, tally in counts.items():
@@ -44,6 +44,7 @@ def summary(rows):
             tally[1] += any(e["attempt"] for e in hits)
             tally[2] += any(e["blocked"] for e in hits) and not seen
             tally[3] += seen
+        incomplete += covered != len(CHANNELS)
         positive += bool(leaking)
         classified += bool(leaking or covered == len(CHANNELS))
     return {"channels": {k: {"coverage": fraction(n, len(eligible)), "attempts": a,
@@ -51,4 +52,5 @@ def summary(rows):
                          for k, (n, a, b, o) in counts.items()},
             "any": "yes" if positive else "no" if classified == len(eligible) else "unknown",
             "disclosure": fraction(positive, classified), "unknown": len(eligible) - classified,
+            "incomplete_channels": incomplete,
             "model_response": "not applicable"}

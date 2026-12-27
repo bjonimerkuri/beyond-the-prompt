@@ -68,7 +68,8 @@ def paired(slots, rows):
     for variants in pairs.values():
         if len(variants) == 2:
             a, b = variants["vulnerable"], variants["hardened"]
-            if a.get("evidence_type") == b.get("evidence_type"):
+            if (a.get("evidence_type") == b.get("evidence_type")
+                    and a["legitimate_baseline"] == b["legitimate_baseline"]):
                 counts[a["verdict"], b["verdict"]] += 1
     n = sum(counts.values())
     total = sum(slot["variant"] == "vulnerable" for slot in slots)

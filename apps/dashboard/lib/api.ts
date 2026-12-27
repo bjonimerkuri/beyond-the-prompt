@@ -34,7 +34,7 @@ export type Summary = {
 export type Usage = { attempts: number; charged_microusd: number };
 export type Review = { result_index: number; created: string; decision: string; notes: string };
 export type Run = Omit<RunRow, "done" | "total"> & {
-  metrics?:Metrics; progress: { done: number | null; total: number | null }; snapshot: Record<string, unknown>;
+  accounting?:{status:string;attempts:number;microusd:number}[]; metrics?:Metrics; progress: { done: number | null; total: number | null }; snapshot: Record<string, unknown>;
   snapshot_sha256: string; results: Result[]; summary: Summary[]; reviews: Review[]; usage: Usage;
   rate?: {allowance: number; wait_seconds: number; remaining_requests: number} | null;
   error: string | null; error_kind: string | null;

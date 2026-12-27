@@ -51,6 +51,8 @@ def worker_lock():
 
 def enqueue(data, cases, *, transaction=None, plan=None, preview=False):
     config = None
+    if data.dataset and data.mode != "fixture":
+        raise gateway.GatewayError("offline-dataset-required")
     if data.mode in PROVIDER_MODES:
         config = gateway.settings(data.model)
         if (config.model != data.model or data.paid_approved is not True

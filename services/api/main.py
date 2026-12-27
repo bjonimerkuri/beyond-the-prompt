@@ -625,6 +625,8 @@ def public_projection(run):
         raise HTTPException(409, "Unrecognized execution profile")
     output = {"scope": SCOPE, "execution_profile": profile, "results": records}
     if run.get("metrics"):
+        if type(run["snapshot"].get("repetitions")) is not int:
+            raise HTTPException(409, "Invalid repetition count")
         identifier = run["snapshot"].get("manifest_sha256")
         if not isinstance(identifier, str) or len(identifier) != 64 or set(identifier) - set("0123456789abcdef"):
             raise HTTPException(409, "Invalid provenance")
@@ -778,7 +780,7 @@ def bundle_for(run_id):
     from services.worker.regression import freeze
     try:
         return freeze(get_run(run_id), manifest_export(run_id)["manifest"])
-    except ValueError:
+    except (ValueError, KeyError, TypeError):
         raise HTTPException(409, "Complete deterministic evidence required") from None
 
 

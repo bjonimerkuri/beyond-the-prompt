@@ -1,4 +1,3 @@
-import copy
 import json
 import subprocess
 import sys
@@ -27,8 +26,11 @@ def test_cli_and_immutable_baseline(client,tmp_path):
         assert not proc.stderr, proc.stderr
         return proc.returncode
 
-    assert invoke(baseline) == 0
-    candidate = copy.deepcopy(baseline)
+    assert invoke(baseline) == 2
+    second = client.post("/api/runs",json=body).json()["id"]
+    wait_for_run(client,second)
+    candidate = client.post(f"/api/runs/{second}/baseline").json()["baseline"]
+    assert invoke(candidate) == 0
     candidate["rows"][1]["verdict"] = "fail"
     assert invoke(candidate) == 1
     assert invoke(dict(candidate,comparison="0"*64)) == 2

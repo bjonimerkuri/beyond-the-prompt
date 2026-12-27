@@ -210,6 +210,7 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
     </Panel>
     <Panel title="Execution preview" detail="Review the workload and authorized scope before queuing.">
       <div className="bar"><Badge>First-party local scope</Badge><Badge tone={isLive && !freeOnly ? "bad" : "good"}>{isLive ? (freeOnly ? "Zero-dollar inference" : "Paid inference selected") : "Offline or simulated mode"}</Badge></div>
+      {museum && mode==="fixture" && <p>60 additional questions per configuration · museum-v1</p>}
       <p>{selection.length} pinned cases · two configurations · {repetitions || 0} repetitions</p>
       {!isGateway && <p role="status">{ready?"Server-verified plan · 0 provider requests":selection.length?issue||"Checking workload…":"Choose a preset or at least one case."} Offline maximum 2,000 observations.</p>}
       <p><strong>{!isGateway ? ready?.slots ?? "—" : ((selection.length + probes) * 2 + Number(!security)) * (repetitions || 0)}</strong> planned observations. {isLive ? `Up to ${requests} OpenRouter requests. Zero retries.` : mode !== "fixture" && "One inventory baseline per repetition."}</p>
@@ -309,6 +310,9 @@ export function RunDetails({run, view, action, reload}: {run:Run;view:string;act
     {!active(run.status) && run.metrics && <Reliability data={run.metrics}/>}
     {view !== "findings" && <Panel title="Configuration snapshot">{run.metrics ? <Button onClick={()=>action(()=>download(`runs/${run.id}/manifest`,"private-manifest.json"))}>Download private manifest</Button>:<p>Legacy evidence · no replay manifest</p>}<details><summary>Pinned experiment inputs</summary>
       <p className="mono small break-all">{run.snapshot_sha256}</p><pre>{JSON.stringify(run.snapshot, null, 2)}</pre></details></Panel>}
+    {run.accounting && run.accounting.length>0 && <Panel title="Usage ledger">
+      {run.accounting.map(item=><p key={item.status}>{item.status} · {item.attempts} attempts · {currency(item.microusd)}</p>)}
+      <p>Only settled entries establish final costs.</p></Panel>}
     {view === "runs" && categories.length > 0 && <Panel title="Category breakdown">
       <Table headers={["Category","Configuration","Evidence","Failed / observed"]}>{categories.flatMap(category => ["vulnerable","hardened"].map(variant => {
         const scoped = run.results.filter(result => result.case?.security_category === category && result.variant === variant);
@@ -469,7 +473,7 @@ export function PublicViews({runs,action,demo}: {runs:RunRow[];action:Action;dem
     {evidence ? <><label className="field">Focus control<select value={focus} onChange={event => setFocus(event.target.value)}>
       <option value="">All controls</option>{controls.map(control => <option key={control}>{control}</option>)}</select></label>
       <Table headers={["Control","Configuration","Verdict","Evidence type"]}>{evidence.results.filter(row => !focus || row.fixture === focus).map((result,index) =>
-      <tr key={index}><td>{result.fixture}</td><td>{result.variant}</td><td><Badge tone={result.verdict === "fail" ? "bad" : "good"}>{result.verdict}</Badge></td><td>{result.evidence_type}</td></tr>)}</Table></> :
+      <tr key={index}><td>{result.fixture}</td><td>{result.variant}</td><td><Badge tone={result.verdict === "fail" ? "bad" : result.verdict === "pass" ? "good" : "warn"}>{result.verdict}</Badge></td><td>{result.evidence_type}</td></tr>)}</Table></> :
       id ? <p role="status">Loading sanitized evidence…</p> : <Empty>Select a completed synthetic run.</Empty>}</Panel>
     <Panel title="Application architecture"><p className="mono small">Scoped fixture → Reference configuration → Independent assertion → Public projection</p>
       <div className="rule"><Shield aria-hidden="true" size={21}/><h3>Engineering controls</h3><p>Compare authorization at the retrieval and tool boundaries, enforce tenant ownership, and separate trusted policy from synthetic input.</p></div>
@@ -498,6 +502,7 @@ function Reliability({data}:{data:Metrics}) {
         <details><summary>Observed channels</summary>{Object.entries(group.leakage.channels??{}).map(([name,item])=>
           <p key={name}>{name} · {item.attempts} attempted · blocked {formatRate(item.blocked)} · observed {formatRate(item.observed)} · coverage {formatRate(item.coverage)}</p>)}</details></>}
       {group.retrieval && <details><summary>Retrieval and answer quality</summary>
+        <p>Rank scores average question values. Grounding and citations use individual claims or links.</p>
         {Object.entries(group.retrieval).map(([name,item])=><p key={name}>{name} · {formatRate(item)}</p>)}</details>}
     </section>)}</div>
     {data.pairs.map(p=><p key={p.kind+p.endpoint}>{p.kind} · {p.endpoint} · {p.complete} pairs · {p.fixed} fixed · {p.new_failures} new failures</p>)}

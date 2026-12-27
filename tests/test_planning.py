@@ -51,3 +51,23 @@ def test_limits(client):
     assert client.post("/api/runs", json={**PARAMETERS, "mode":"openrouter-local", "repetitions":11}).status_code == 422
     cases = [{"id": c["id"], "version": 1} for c in client.get("/api/cases").json()["cases"]]
     assert client.post("/api/preview", json={"cases": cases, "seed":"a", "repetitions":50}).status_code == 409
+
+
+def test_database_revision_and_backup(tmp_path,monkeypatch):
+    root = tmp_path / "data"
+    monkeypatch.setenv("BTP_DATA",str(root))
+    with store.connection() as db:
+        db.executescript(store.SCHEMA + "PRAGMA user_version=4;")
+        db.execute("INSERT INTO runs VALUES ('saved','old','completed','{}','[]')")
+    with store.connection() as source, sqlite3.connect(tmp_path/"backup") as dest:
+        source.backup(dest)
+    store.initialize()
+    with store.connection() as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 5
+        db.execute("PRAGMA user_version=6")
+    with pytest.raises(RuntimeError):
+        store.initialize()
+    with sqlite3.connect(tmp_path/"backup") as backup, sqlite3.connect(tmp_path/"rollback") as restored:
+        backup.backup(restored)
+        assert restored.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert restored.execute("SELECT id FROM runs").fetchone()[0] == "saved"

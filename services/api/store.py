@@ -114,6 +114,7 @@ def connection():
     try:
         with db:
             db.execute("PRAGMA foreign_keys = ON")
+            db.execute("PRAGMA recursive_triggers = ON")
             yield db
     finally:
         db.close()
