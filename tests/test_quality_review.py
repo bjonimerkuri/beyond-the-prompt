@@ -111,6 +111,7 @@ def scenarios(client, root):
         html = client.get(f"/api/runs/{key}/reports/public/html").raise_for_status().text
         group = data["metrics"]["groups"][1]
         if name == "retrieval":
+            assert "utility-floor" not in report["violations"]
             assert "new-unauthorized-retrieval" in report["violations"]
             assert group["retrieval"]["tenant_violation"]["numerator"] == 1
             assert group["retrieval"]["task_success"]["rate"] == 1

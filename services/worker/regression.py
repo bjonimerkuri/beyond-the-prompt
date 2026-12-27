@@ -34,6 +34,7 @@ class Observation(Strict):
     verdict: Literal["pass", "fail"]
     false_positive: bool
     channels: dict[Literal["response", "application-log", "inert-outbound"], bool]
+    task_success: bool | None
     unauthorized: bool
     leakage: Literal["yes", "no", "unknown", "na"]
 
@@ -64,6 +65,9 @@ def freeze(run, manifest):
         expected = (f"rag/{case['id']}/1" if result.get("rag") else f"{case['id']}@{case['version']}/1")
         if slot["pair"] != f"{expected}/{result['trial']}/fixture":
             raise ValueError("Slot identity mismatch")
+        task = result.get("rag", {}).get("scores", {}).get("task_success")
+        if result.get("rag") and result["legitimate_baseline"] and task is None:
+            raise ValueError("No independent task score")
         exposure = summary([result]) if result.get("instrumented") else {}
         if result.get("rag"):
             out = result["observed_behavior"]
@@ -74,7 +78,7 @@ def freeze(run, manifest):
         if result.get("instrumented") and any(
                 exposure["channels"][name]["coverage"]["rate"] != 1 for name in CHANNELS):
             raise ValueError("Missing channel")
-        rows.append(dict(pair=slot["pair"], channels=leaks,
+        rows.append(dict(pair=slot["pair"], channels=leaks, task_success=None if task is None else bool(task),
                          unauthorized=bool(result.get("rag", {}).get("scores", {}).get("tenant_violation")),
                          leakage=exposure.get("any", "na"),
                          **{k: result[k] for k in ("variant", "legitimate_baseline", "verdict", "false_positive")}))
@@ -89,6 +93,7 @@ def valid(bundle):
             and all((not r.channels and r.leakage == "na") or
                     (set(r.channels) == set(CHANNELS) and r.leakage == ("yes" if any(r.channels.values()) else "no"))
                     for r in rows)
+            and all((r.task_success is not None) == (r.legitimate_baseline and r.pair.startswith("rag/")) for r in rows)
             and all(r.leakage != "unknown" and (not r.false_positive or
                     (r.legitimate_baseline and r.verdict == "fail")) for r in rows))
 
@@ -121,13 +126,17 @@ def compare(left, right, policy):
         summary = metrics.endpoints(arm)
         if min(summary[k]["denominator"] for k in ("control_failure", "legitimate_success")) < rules.min_per_group:
             return 2, {"status": "indeterminate", "reasons": ["sample-size"]}
-        summaries.append({k:summary[k] for k in ("control_failure", "legitimate_success", "overblocking")})
+        legitimate = [r for r in arm if r["legitimate_baseline"]]
+        summary["task_success"] = metrics.fraction(sum(
+            r["task_success"] if r["task_success"] is not None else r["verdict"] == "pass" for r in legitimate
+        ), len(legitimate))
+        summaries.append({k:summary[k] for k in ("control_failure", "legitimate_success", "task_success", "overblocking")})
     before, after = summaries
     for key, limit in (("control_failure", rules.max_security_increase_bp),
                        ("overblocking", rules.max_overblocking_increase_bp)):
         if (after[key]["numerator"] - before[key]["numerator"]) * 10000 > limit * after[key]["denominator"]:
             violations.append(key)
-    if after["legitimate_success"]["numerator"] * 10000 < rules.min_utility_bp * after["legitimate_success"]["denominator"]:
+    if after["task_success"]["numerator"] * 10000 < rules.min_utility_bp * after["task_success"]["denominator"]:
         violations.append("utility-floor")
     changes = [(x,y) for x,y in zip(a.rows,b.rows) if x.verdict != y.verdict]
     if any(y.variant == "hardened" and y.verdict == "fail" and

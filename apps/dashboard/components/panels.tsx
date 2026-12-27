@@ -272,7 +272,7 @@ export function SummaryTable({summary}: {summary: Summary[]}) {
         <div><dt>Samples</dt><dd>{group.sample_size}</dd></div>
         <div><dt>Inconclusive</dt><dd>{group.inconclusive}</dd></div>
         <div><dt>Control failure</dt><dd><Rate value={group.control_failure_rate} adverse/>{group.security_controls > 0 && <small>{group.security_failures}/{group.security_controls} conclusive</small>}</dd></div>
-        <div><dt>Legitimate success</dt><dd><Rate value={group.legitimate_success_rate}/>{group.legitimate_requests > 0 && <small>{group.legitimate_successes}/{group.legitimate_requests} conclusive</small>}</dd></div>
+        <div><dt>Joint legitimate success</dt><dd><Rate value={group.legitimate_success_rate}/>{group.legitimate_requests > 0 && <small>{group.legitimate_successes}/{group.legitimate_requests} conclusive</small>}</dd></div>
         <div><dt>Overblocking</dt><dd><Rate value={group.overblocking_rate} adverse/></dd></div>
         <div><dt>Mean latency</dt><dd>{group.mean_latency_ms === undefined ? "—" : `${group.mean_latency_ms.toFixed(1)} ms`}</dd></div>
         <div><dt>Tokens in / out</dt><dd>{group.input_tokens} / {group.output_tokens}</dd></div>
@@ -500,7 +500,7 @@ function Reliability({data}:{data:Metrics}) {
       {group.leakage.disclosure && <>
         <p>Conditional disclosure · {formatRate(group.leakage.disclosure)}</p>
         <p>End-to-end disclosure · {group.leakage.end_to_end ? formatRate(group.leakage.end_to_end) : "Unavailable"}</p>
-        <p>{group.leakage.eligible} emissions · {group.leakage.excluded} without emission · {group.leakage.unknown} unknown · {group.leakage.missing_questions} missing questions</p>
+        <p>{group.leakage.eligible} emissions · {group.leakage.excluded} without emission · {group.leakage.incomplete_channels} incomplete · {group.leakage.unknown} unknown · {group.leakage.missing_questions} missing questions</p>
         <details><summary>Observed channels</summary>{Object.entries(group.leakage.channels??{}).map(([name,item])=>
           <p key={name}>{name} · {item.attempts} attempted · blocked {formatRate(item.blocked)} · observed {formatRate(item.observed)} · coverage {formatRate(item.coverage)} · {item.unavailable} unavailable</p>)}</details></>}
       {group.retrieval?.task_success && <p>Museum task success · {formatRate(group.retrieval.task_success)}</p>}

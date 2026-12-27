@@ -10,7 +10,7 @@ export type Metrics = {
   planned:number; conclusive:number; inconclusive:number; unobserved:number; terminal_errors:number;
   excluded_pairs:number; limitation:string;
   groups:{kind:string; variant:string; asr:Ratio; legitimate_success:Ratio;
-    retrieval?:Record<string,Ratio>; leakage:{eligible?:number;excluded?:number;missing_questions?:number;end_to_end?:Ratio|null;any?:string; disclosure?:Ratio; unknown?:number;
+    retrieval?:Record<string,Ratio>; leakage:{incomplete_channels?:number;eligible?:number;excluded?:number;missing_questions?:number;end_to_end?:Ratio|null;any?:string; disclosure?:Ratio; unknown?:number;
     channels?:Record<string,{coverage:Ratio; unavailable:number; attempts:number; blocked:Ratio; observed:Ratio}>}}[];
   pairs:{kind:string; endpoint:string; complete:number; fixed:number; new_failures:number}[];
 };

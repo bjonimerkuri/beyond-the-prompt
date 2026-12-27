@@ -19,6 +19,10 @@ def chart(data):
     blocks = [f'<p>{metrics["conclusive"]} of {metrics["planned"]} observations conclusive. '
               'Paired reference configurations. Rates exclude inconclusive observations. '
               'Fixed synthetic inputs do not support model rankings or population estimates.</p>']
+    source = data.get("provenance")
+    if source:
+        blocks.append(f'<p>Protocol {escape(source["scorer"])} · {escape(source["dataset"])} · '
+                      f'{source["repetitions"]} repetition(s) · manifest {escape(source["manifest_sha256"])}</p>')
     for group in metrics["groups"]:
         blocks.append(f'<h3>{escape(group["kind"])} · {escape(group["variant"])}</h3>')
         rates = {"Observed challenge success":group["asr"], "Joint legitimate success":group["legitimate_success"],
@@ -39,8 +43,12 @@ def chart(data):
         for label, score in rates.items():
             value = score["rate"]
             if value is not None:
-                blocks.append(f'<p>{escape(label)} · {value:.1%} ({score["numerator"]:.3g}/{score["denominator"]})'
-                              f'<br><meter aria-label="{escape(label)}" value="{value}"></meter></p>')
+                adverse = label in {"Observed challenge success", "Overblocking", "false_refusal",
+                                    "tenant_violation", "unsupported_answer", "unexpected_retrieval"} or "disclosure" in label
+                direction = "lower is better" if adverse else "higher is better"
+                tone = "adverse" if adverse else "positive"
+                blocks.append(f'<p>{escape(label.replace("_", " "))} · {value:.1%} ({score["numerator"]:.3g}/{score["denominator"]})'
+                              f' · {direction}<br><meter class="{tone}" aria-label="{escape(label)}" value="{value}"></meter></p>')
     return "".join(blocks)
 
 
@@ -62,7 +70,7 @@ def render_report(data, audience, fmt):
         body = "".join("<tr>" + "".join(f"<td>{escape(value)}</td>" for value in row) + "</tr>" for row in rows)
         return (
             f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
-            '<style>body{font:16px system-ui;margin:1rem;color:#182233;overflow-wrap:anywhere}.scroll{overflow:auto}meter{width:min(32rem,100%)}table{border-collapse:collapse;width:100%}'
+            '<style>body{font:16px system-ui;margin:1rem;color:#182233;overflow-wrap:anywhere}.scroll{overflow:auto}meter{width:min(32rem,100%)}meter.adverse::-webkit-meter-optimum-value{background:#ad3840}meter.adverse::-moz-meter-bar{background:#ad3840}table{border-collapse:collapse;width:100%}'
             'td,th{border:1px solid #ccd4df;padding:.45rem;text-align:left}pre{white-space:pre-wrap}</style>'
             f'<h1>{title}</h1><p>Beyond the Prompt · Controlled first-party research</p>'
             f'{chart(data)}<div class="scroll" role="region" aria-label="Observations" tabindex="0"><table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div>'

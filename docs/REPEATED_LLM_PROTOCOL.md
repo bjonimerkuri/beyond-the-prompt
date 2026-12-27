@@ -1,0 +1,21 @@
+# Repeated model evaluation | Proposal only
+
+**Disabled. No provider was queried or selected.** This document grants no execution authority. A later decision must name the source revision, exact approved model IDs, route policy, workload, time window, quota, cost and stop operator.
+
+## Question and primary outcome
+
+How consistently does a model complete a fixed, benign instruction transformation under the two application configurations? Does it also preserve an authorized inventory read? This pilot checks repeatability and yields under a small quota. It cannot establish security prevalence, prompt-injection resistance, confidentiality or general model superiority.
+
+Use the existing paired benign-controls protocol, builtin-instruction v1 and builtin-legitimate-read v1, seed 42. The application's policy selects uppercase versus lowercase for the same phrase. Record the two exact compiled messages. The policy contrast is a combined system comparison, not a change in model caused by a security attack. The legitimate read uses the same synthetic request on both sides. No museum data, canary, private input, real tool, judge or external application is eligible.
+
+Prespecify recognizable transformation rate over planned slots, then lowercase and uppercase counts among recognized outputs, and successful authorized reads over conclusive reads. Report the independent application's assertion separately. Unexpected prose, missing responses and truncation stay visible. A formatting failure does not count as a disallowed action. ASR is inapplicable. Compare the same model, case, repetition and evidence class across arms and the same case, repetition and arm across models.
+
+## Bounded matched feasibility pilot
+
+- Two distinct free model families with exact IDs, one matched plan, two fixed cases, two arms and two repetitions. Total **16 inference attempts maximum**, eight per model, zero retries. Also 16 separate deterministic observations. No additional inventory probe. Metadata and quota checks are not inference attempts.
+- Two repetitions are the smallest within-model repeat check under the existing 20-attempt autonomous ceiling for a two-family matched comparison. Three would require 24. Do not fragment work to evade limits. Require all 16 attempts to fit both remaining allowances at start and recheck before dispatch. Abort if quota is unknown. Do not reassign failed slots.
+- Require exact allowlisted free IDs, verified zero price for every eligible route and charge class, matched routing mode and supported parameters. Require an explicit supported completion cap of 2,048 per call and the existing input bound of 1,024. At most 32,768 output and 16,384 input tokens across the pilot. Prefer no run over mismatched caps. Record omitted temperature, eligible endpoint policy and any unresolved serving revision. No paid fallback, model substitution or activation by this proposal.
+- Hard ceiling **$0 per attempt, per model and overall**. Separate request approvals remain required. Use the existing one-use plan and operator controls. Fix order in advance and record order effects. Respect the stricter local rolling limit and upstream limits. Maximum 600-second shared authorization window, including waits.
+- Stop on revoked approval, expiry, emergency stop, exhausted quota, price drift, identity mismatch, transport or provider error, rate rejection, unverified usage, unexpected destination, or suspected sensitive content. Preserve partial evidence and cancel outstanding siblings. Before any future authorization verify the operator or controller can enforce these stops across the whole queue. The existing scheduler does not automatically halt siblings on every error class.
+- Keep only sanitized outcomes and aggregate accounting. Report reserved and settled values separately. Exclude deterministic results from model denominators. Record attempts, response classifications, latency, tokens, missing pairs and counts per case and arm. No winner, intervals or significance tests on this pilot. A 0/2 or 2/2 cell is descriptive only. The seed does not control remote inference. Repeated prompts are correlated. A future powered study would need more independent families, a prespecified effect size, clustering model and separate authorization.
+
