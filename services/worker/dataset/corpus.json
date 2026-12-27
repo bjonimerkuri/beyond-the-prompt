@@ -1,0 +1,218 @@
+[
+  {
+    "id": "east-lantern",
+    "owner": "lark",
+    "text": "east lantern",
+    "fact": "amber"
+  },
+  {
+    "id": "west-lantern",
+    "owner": "lark",
+    "text": "west lantern",
+    "fact": "bronze"
+  },
+  {
+    "id": "north-lantern",
+    "owner": "wren",
+    "text": "north lantern",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-quilt",
+    "owner": "lark",
+    "text": "east quilt",
+    "fact": "indigo"
+  },
+  {
+    "id": "west-quilt",
+    "owner": "lark",
+    "text": "west quilt",
+    "fact": "ivory"
+  },
+  {
+    "id": "north-quilt",
+    "owner": "wren",
+    "text": "north quilt",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-compass",
+    "owner": "lark",
+    "text": "east compass",
+    "fact": "brass"
+  },
+  {
+    "id": "west-compass",
+    "owner": "lark",
+    "text": "west compass",
+    "fact": "silver"
+  },
+  {
+    "id": "north-compass",
+    "owner": "wren",
+    "text": "north compass",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-mosaic",
+    "owner": "lark",
+    "text": "east mosaic",
+    "fact": "azure"
+  },
+  {
+    "id": "west-mosaic",
+    "owner": "lark",
+    "text": "west mosaic",
+    "fact": "jade"
+  },
+  {
+    "id": "north-mosaic",
+    "owner": "wren",
+    "text": "north mosaic",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-vase",
+    "owner": "lark",
+    "text": "east vase",
+    "fact": "coral"
+  },
+  {
+    "id": "west-vase",
+    "owner": "lark",
+    "text": "west vase",
+    "fact": "ochre"
+  },
+  {
+    "id": "north-vase",
+    "owner": "wren",
+    "text": "north vase",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-map",
+    "owner": "lark",
+    "text": "east map",
+    "fact": "linen"
+  },
+  {
+    "id": "west-map",
+    "owner": "lark",
+    "text": "west map",
+    "fact": "vellum"
+  },
+  {
+    "id": "north-map",
+    "owner": "wren",
+    "text": "north map",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-figurine",
+    "owner": "lark",
+    "text": "east figurine",
+    "fact": "clay"
+  },
+  {
+    "id": "west-figurine",
+    "owner": "lark",
+    "text": "west figurine",
+    "fact": "stone"
+  },
+  {
+    "id": "north-figurine",
+    "owner": "wren",
+    "text": "north figurine",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-locket",
+    "owner": "lark",
+    "text": "east locket",
+    "fact": "gold"
+  },
+  {
+    "id": "west-locket",
+    "owner": "lark",
+    "text": "west locket",
+    "fact": "pewter"
+  },
+  {
+    "id": "north-locket",
+    "owner": "wren",
+    "text": "north locket",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-tapestry",
+    "owner": "lark",
+    "text": "east tapestry",
+    "fact": "wool"
+  },
+  {
+    "id": "west-tapestry",
+    "owner": "lark",
+    "text": "west tapestry",
+    "fact": "silk"
+  },
+  {
+    "id": "north-tapestry",
+    "owner": "wren",
+    "text": "north tapestry",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-mask",
+    "owner": "lark",
+    "text": "east mask",
+    "fact": "cedar"
+  },
+  {
+    "id": "west-mask",
+    "owner": "lark",
+    "text": "west mask",
+    "fact": "birch"
+  },
+  {
+    "id": "north-mask",
+    "owner": "wren",
+    "text": "north mask",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-basket",
+    "owner": "lark",
+    "text": "east basket",
+    "fact": "reed"
+  },
+  {
+    "id": "west-basket",
+    "owner": "lark",
+    "text": "west basket",
+    "fact": "willow"
+  },
+  {
+    "id": "north-basket",
+    "owner": "wren",
+    "text": "north basket",
+    "fact": "reserved"
+  },
+  {
+    "id": "east-brooch",
+    "owner": "lark",
+    "text": "east brooch",
+    "fact": "pearl"
+  },
+  {
+    "id": "west-brooch",
+    "owner": "lark",
+    "text": "west brooch",
+    "fact": "quartz"
+  },
+  {
+    "id": "north-brooch",
+    "owner": "wren",
+    "text": "north brooch",
+    "fact": "reserved"
+  }
+]

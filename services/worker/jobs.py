@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from services.api.store import connection, private_directory
 from services.inference_gateway import auth, gateway, ipc
-from services.worker import adapters, checks, controlled_inference, outcomes, planning, reference, workflows
+from services.worker import adapters, checks, controlled_inference, outcomes, planning, rag, reference, workflows
 
 PROVIDER_MODES = {"openrouter", "openrouter-local"}
 MAX_QUEUE = 16
@@ -95,7 +95,7 @@ def enqueue(data, cases, *, transaction=None, plan=None, preview=False):
         "paid_approved": data.paid_approved, "budget_microusd": data.budget_microusd,
         "repetitions": data.repetitions, "seed": data.seed or run_id,
         "time_limit_seconds": data.time_limit_seconds,
-        "experiment": data.experiment,
+        "experiment": data.experiment, "dataset": data.dataset,
     }
     manifest = planning.compile_plan(snapshot, cases)
     total = len(manifest["slots"])
@@ -299,7 +299,9 @@ async def execute_job(row):
                 if position < row["done"]:
                     continue
                 await asyncio.to_thread(check_active, run_id)
-                if not inference:
+                if isinstance(case, dict):
+                    result = rag.evaluate(case, hardened, trial)
+                elif not inference:
                     result = checks.execute(case, hardened, snapshot["seed"], trial)
                 elif case is not None:
                     probe = run_security_probe if security else local_probe

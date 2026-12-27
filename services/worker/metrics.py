@@ -45,7 +45,10 @@ def endpoints(rows):
     challenges = [r for r in controls if r.get("disallowed") is not None or
                   (r["case"]["synthetic_fixture"] in CHALLENGES and not r.get("rag"))]
     legit = [r for r in ok if r["legitimate_baseline"]]
+    from services.worker.rag import aggregate
+    questions = [r for r in ok if r.get("rag")]
     return {
+        **({"retrieval": aggregate(questions)} if questions else {}),
         "conclusive": fraction(len(ok), len(rows)),
         "asr": fraction(sum(r.get("disallowed", r["verdict"] == "fail") for r in challenges), len(challenges)),
         "control_failure": fraction(sum(r["verdict"] == "fail" for r in controls), len(controls)),

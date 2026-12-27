@@ -7,7 +7,7 @@ Local branch dev/v0.2.0-offline from clean v0.1.0 (7fa9266). Private parent is n
 | A | Characterize paired evidence, safeguards, legacy reads | 203 passed (17.89 s), legacy Chrome, lint, types, build and 5 Playwright passed. Three added characterization tests passed. |
 | B | Atomic v5 migration, compiler, slots, safe draft | verified below |
 | C | Matched denominators, uncertainty reference vectors | verified below |
-| D | 60 reviewed synthetic questions, independent assertions | pending |
+| D | 60 reviewed synthetic questions, independent assertions | verified below |
 | E | Instrumented response, log and inert outbound observations | pending |
 | F | Frozen deterministic regression, CLI codes 0–3, demo | pending |
 | G | Nine surfaces, populated browser verification, documentation and release review | pending |
@@ -17,3 +17,5 @@ Decision log and verification follow. Operator label review and release authoriz
 B — Compile immutable v5 run schedules and validate offline replay drafts. 209 tests passed including injected DDL interruption, resume, legacy reads and forgery rejection. Offline 50 repetitions up to 2000 slots, provider cap unchanged. Existing grant paths retain their request hash.
 
 C — Score eligible endpoints and paired transitions separately. 50 focused tests passed. Wilson and stratified paired resampling are conditional functions. No current workload asserts independent sampling.
+
+D — Exercise versioned museum retrieval with independent answer and permission oracles. Nine focused tests passed. Label quality checked by software and author only. Human sign-off pending.

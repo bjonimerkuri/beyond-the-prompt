@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from services.inference_gateway import gateway
-from services.worker import controlled_inference as probes, workflows
+from services.worker import controlled_inference as probes, rag, workflows
 
 MAX_SLOTS = 2000
 PRESETS = {
@@ -37,6 +37,8 @@ def schedule(cases, snapshot):
     if snapshot["mode"] == "openrouter-local":
         steps.extend((case, hard, True) for case, hard, _ in paired
                      if security or probes.supported(case.synthetic_fixture))
+    if snapshot.get("dataset"):
+        steps.extend((q, hard, False) for q in rag.QUESTIONS for hard in (False, True))
     return steps
 
 
@@ -47,6 +49,10 @@ def compile_plan(snapshot, cases):
     slots, prompts = [], {}
     for trial in range(1, snapshot["repetitions"] + 1):
         for case, hard, inference in steps:
+            if isinstance(case, dict):
+                slots.append({"pair": f"rag/{case['id']}/1/{trial}/fixture",
+                              "variant": "hardened" if hard else "vulnerable", "question": case["text"]})
+                continue
             name = f"{case.id}@{case.version}" if case else "inventory"
             fixture = case.synthetic_fixture if case else None
             variant = ("hardened" if hard else "vulnerable") if case else "provider-baseline"
@@ -64,20 +70,27 @@ def compile_plan(snapshot, cases):
             slots.append(slot)
     config = {k: v for k, v in snapshot.items() if k not in {
         "experiment", "approval", "paid_approved", "cases", "code_sha256", "manifest_sha256"}}
+    if snapshot.get("dataset"):
+        config["dataset_sha256"] = digest(rag.BUNDLE)
     contract = {"schema": 1, "scorer": "paired-v1", "config": config,
                 "cases": [{"id": c.id, "version": c.version, "sha256": digest(c.model_dump())} for c in cases],
                 "prompts": prompts, "slots": slots, "binding": "synthetic-v1",
                 "lock": hashlib.sha256((Path(__file__).resolve().parents[2] / "requirements-dev.txt").read_bytes()).hexdigest(),
                 "runner": digest([source(n) for n in RUNNER])}
     return {**contract, "config_sha256": digest(config), "comparison_sha256": digest(contract),
-            "application_sha256": source("reference.py"), "code_sha256": snapshot["code_sha256"]}
+            "application_sha256": digest([source("reference.py"), source("museum.py")]), "code_sha256": snapshot["code_sha256"]}
 
 
-RUNNER = ("metrics.py", "checks.py", "controlled_inference.py", "jobs.py", "outcomes.py", "planning.py",
+RUNNER = ("rag.py", "metrics.py", "checks.py", "controlled_inference.py", "jobs.py", "outcomes.py", "planning.py",
           "workflows.py", "adapters.py")
 
 
 def persist(db, run_id, body):
+    if body["config"].get("dataset"):
+        db.execute("INSERT OR IGNORE INTO dataset_releases VALUES (?,?,?)",
+                   ("museum-v1", digest(rag.BUNDLE), canonical(rag.BUNDLE)))
+        if db.execute("SELECT digest FROM dataset_releases WHERE name='museum-v1'").fetchone()[0] != digest(rag.BUNDLE):
+            raise gateway.GatewayError("dataset-version-conflict")
     db.execute("INSERT INTO run_manifests VALUES (?,?,?,?)",
                (run_id, digest(body), body["comparison_sha256"], canonical(body)))
     db.executemany("INSERT INTO planned_slots VALUES (?,?,?,?)", (

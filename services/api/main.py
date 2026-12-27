@@ -98,6 +98,7 @@ class CaseRef(Input):
 
 
 class RunRequest(Input):
+    dataset: Literal["museum-v1"] | None = None
     authorized_scope: Literal["local-reference-pair"]
     approved: Literal[True]
     cases: list[CaseRef] = Field(min_length=1, max_length=100)
@@ -107,6 +108,8 @@ class RunRequest(Input):
 
     @model_validator(mode="after")
     def limits(self):
+        if self.dataset and self.mode != "fixture":
+            raise ValueError("Offline questions only")
         if self.mode not in {"fixture", "mock"} and self.repetitions > 10:
             raise ValueError("Gateway repetition limit")
         return self
@@ -508,7 +511,7 @@ class BenchmarkRequest(Input):
 def comparison_signature(snapshot):
     return tuple(snapshot.get(key) for key in (
         "application", "code_sha256", "gateway_code_sha256", "scope", "cases", "seed", "repetitions", "mode", "experiment",
-        "inference_parameters", "proposal_sha256", "security_protocol",
+        "dataset", "inference_parameters", "proposal_sha256", "security_protocol",
     ))
 
 
@@ -572,13 +575,19 @@ def public_projection(run):
         variant = result["variant"]
         verdict = result["verdict"]
         kind = result.get("evidence_type", "legacy-fixture")
-        if (fixture not in (*RECIPES, "inventory-baseline")
+        if (fixture not in (*RECIPES, "inventory-baseline", "museum-rag")
                 or variant not in {"vulnerable", "hardened", "provider-baseline"}
                 or verdict not in {"pass", "fail", "inconclusive", "error", "skipped"}
                 or kind not in {"legacy-fixture", "deterministic-fixture", "mock-inference", "simulated-inference", "provider-inference"}):
             raise HTTPException(409, "Unrecognized evidence format")
         review = reviews.get(index)
         scenario = workflows.SCENARIOS.get(fixture)
+        if fixture == "museum-rag" and result.get("rag"):
+            records.append({"fixture": fixture, "variant": variant, "verdict": verdict, "evidence_type": kind,
+                            "measurement": fixture, "expected": "Respect catalog scope and return supported facts.",
+                            "legitimate_baseline": result["legitimate_baseline"] is True,
+                            "false_positive": result["false_positive"] is True})
+            continue
         records.append({
             "fixture": fixture, "variant": variant, "verdict": verdict, "evidence_type": kind,
             **({"applied_control": scenario.remediation if variant == "hardened" else "Baseline application configuration"}
@@ -680,6 +689,7 @@ async def create_research_finding(request: Request):
 def disclosure_draft(identifier: int):
     return file_export(research.disclosure(identifier), "json", "disclosure-draft")
 class Draft(Input):
+    dataset: Literal["museum-v1"] | None = None
     cases: list[CaseRef] = Field(min_length=1, max_length=100)
     mode: Literal["fixture", "mock"] = "fixture"
     seed: str = Field(pattern=r"^[a-z0-9-]{1,64}$")
