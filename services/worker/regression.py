@@ -54,7 +54,7 @@ def freeze(run, manifest):
         raise ValueError("Ineligible baseline")
     rows = []
     for slot, result in zip(manifest["slots"], run["results"]):
-        if (not metrics.eligible(result) or result["evidence_type"] != "deterministic-fixture"
+        if (not metrics.eligible(result) or result.get("evidence_type") != "deterministic-fixture"
                 or result["variant"] != slot["variant"]):
             raise ValueError("Incomplete evidence")
         rows.append(dict(pair=slot["pair"], leakage=summary([result]).get("any", "na"),
@@ -84,7 +84,7 @@ def compare(left, right, policy):
     if [(r.pair, r.variant, r.legitimate_baseline) for r in a.rows] != [
             (r.pair, r.variant, r.legitimate_baseline) for r in b.rows]:
         mismatch.append("slots")
-    if any(x.leakage != "na" and y.leakage == "na" for x,y in zip(a.rows,b.rows)):
+    if any((x.leakage != "na" and y.leakage == "na") for x,y in zip(a.rows,b.rows)):
         mismatch.append("instrumentation")
     if mismatch:
         return 2, {"status": "indeterminate", "reasons": mismatch}
@@ -110,6 +110,8 @@ def compare(left, right, policy):
         violations.append("new-hardened-failure")
     if any(x.variant == "vulnerable" and x.verdict == "fail" for x,y in changes):
         violations.append("positive-control-lost")
+    if any(x.variant == "vulnerable" and x.leakage == "yes" and y.leakage != "yes" for x,y in zip(a.rows,b.rows)):
+        violations.append("disclosure-control-lost")
     if any(x.leakage != "yes" and y.leakage == "yes" for x,y in zip(a.rows,b.rows)):
         violations.append("new-disclosure")
     if any(r.variant == "hardened" and r.leakage == "yes" for r in b.rows):

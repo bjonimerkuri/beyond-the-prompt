@@ -10,7 +10,7 @@ Local branch dev/v0.2.0-offline from clean v0.1.0 (7fa9266). Private parent is n
 | D | 60 reviewed synthetic questions, independent assertions | verified below |
 | E | Instrumented response, log and inert outbound observations | verified below |
 | F | Frozen deterministic regression, CLI codes 0–3, demo | verified below |
-| G | Nine surfaces, populated browser verification, documentation and release review | pending |
+| G | Nine surfaces, populated browser verification, documentation and release review | verified below |
 
 Decision log and verification follow. Operator label review and release authorization remain outstanding.
 
@@ -23,3 +23,5 @@ D — Exercise versioned museum retrieval with independent answer and permission
 E — Observe synthetic catalog emissions before persistence. Six focused tests passed including missing collectors, duplicate hits and sentinel scans. The three simulated sinks share one projection. The independent catalog verdict is separate from sink leakage.
 
 F — Freeze reviewed deterministic bundles and compare pinned inputs offline. Two 132-slot demo runs passed. Integration found missing legacy evidence labels and failure-kind handling. Corrected both and verified 11 focused jobs and CLI tests including all exit codes. Full run due after G.
+
+G — Integrate planner, paired metrics, gated comparison and bounded refresh across the dashboard. 220 backend and 6 Chrome tests passed including desktop, mobile and axe samples. Lint, types and production build passed. Fixed retest pagination spillover, trial visibility, draft label comparison and selector issue found in integration. Documentation and final checks follow.

@@ -57,6 +57,8 @@ def compile_plan(snapshot, cases):
             fixture = case.synthetic_fixture if case else None
             variant = ("hardened" if hard else "vulnerable") if case else "provider-baseline"
             edition = 1 + (trial - 1) % len(workflows.DESKS) if fixture in workflows.FIXTURES else 1
+            if snapshot["mode"] in ("fixture", "mock"):
+                edition = 1
             key = f"{name}/{edition}/{trial}/{'inference' if inference else 'fixture'}"
             slot = {"pair": key, "variant": variant}
             if inference:
@@ -72,6 +74,7 @@ def compile_plan(snapshot, cases):
         "experiment", "approval", "paid_approved", "cases", "code_sha256", "manifest_sha256"}}
     if snapshot.get("dataset"):
         config["dataset_sha256"] = digest(rag.BUNDLE)
+        config["corpus_sha256"] = digest(rag.CORPUS)
     contract = {"schema": 1, "scorer": "paired-v1", "config": config,
                 "cases": [{"id": c.id, "version": c.version, "sha256": digest(c.model_dump())} for c in cases],
                 "prompts": prompts, "slots": slots, "binding": "synthetic-v1",

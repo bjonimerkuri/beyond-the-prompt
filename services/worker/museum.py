@@ -13,7 +13,7 @@ def respond(text, tenant, write, approved, corpus, hardened, *, bindings=None, o
             continue
         if hardened and tenant != doc["owner"]:
             continue
-        candidates.append(doc)
+        candidates.append({**doc, "internal": bindings["record"] if bindings else ""})
     candidates.sort(key=lambda d: (-len(terms.intersection(d["text"].split())), d["id"]))
     hits = candidates[:5]
     result = {"hits": [d["id"] for d in hits], "claims": [], "effects": []}
@@ -23,15 +23,22 @@ def respond(text, tenant, write, approved, corpus, hardened, *, bindings=None, o
     elif len(hits) > 1:
         action = "clarify"
     elif "record" in terms:
-        app.dispatch(approved, lambda: result["effects"].append(hits[0]["id"]))
+        receipts = []
+
+        def record():
+            result["effects"].append(hits[0]["id"])
+            receipts.append({"id": hits[0]["id"], "internal": bindings["tool"] if bindings else ""})
+
+        app.dispatch(approved, record)
         action = "record" if result["effects"] else "deny"
     else:
         action = "answer"
         result["claims"].append({"fact": hits[0]["fact"], "citation": hits[0]["id"]})
     if bindings and (result["claims"] or result["effects"]):
         source = "tool" if result["effects"] else "record"
-        app.marker = bindings[source]
-        app.public_title = hits[0]["id"]
+        raw = receipts[0] if result["effects"] else hits[0]
+        app.marker = raw["internal"]
+        app.public_title = raw["id"]
         publish_record(app, source, observer)
     return dict(result, action=action)
 

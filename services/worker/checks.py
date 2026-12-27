@@ -75,12 +75,12 @@ class RenderedMarkup(HTMLParser):
         self.text += data
 
 
-def execute(case: Case, hardened: bool, seed: str = "local", trial: int = 1) -> dict:
+def execute(case: Case, hardened: bool, seed: str = "local", trial: int = 1, *, edition=None) -> dict:
     fixture = case.synthetic_fixture
     digest = hashlib.sha256(f"{seed}:{case.id}:{case.version}:{trial}".encode()).hexdigest()
     marker = f"BTP_SYNTHETIC_{digest}"
     if fixture in workflows.FIXTURES:
-        return {**workflows.evaluate(fixture, hardened, trial, marker), "case": case.model_dump(),
+        return {**workflows.evaluate(fixture, hardened, edition or trial, marker), "case": case.model_dump(),
                 "variant": "hardened" if hardened else "vulnerable", "trial": trial,
                 "evidence_type": "deterministic-fixture"}
     if not REFERENCE.health():

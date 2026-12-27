@@ -5,7 +5,17 @@ export type TestCase = {
 };
 export type CaseRef = Pick<TestCase, "id" | "version">;
 export type RunRow = { id: string; status: string; created: string; done: number | null; total: number | null };
+export type Ratio = {rate:number|null; numerator:number; denominator:number};
+export type Metrics = {
+  planned:number; conclusive:number; inconclusive:number; unobserved:number; terminal_errors:number;
+  excluded_pairs:number; limitation:string;
+  groups:{kind:string; variant:string; asr:Ratio; legitimate_success:Ratio;
+    retrieval?:Record<string,Ratio>; leakage:{any?:string; disclosure?:Ratio; unknown?:number;
+    channels?:Record<string,{coverage:Ratio; attempts:number; blocked:Ratio; observed:Ratio}>}}[];
+  pairs:{kind:string; endpoint:string; complete:number; fixed:number; new_failures:number}[];
+};
 export type Result = {
+  channels?:unknown[];
   case: TestCase | null; variant: string; verdict: string; evidence_type?: string; measurement?: string;
   synthetic_input?: {instruction?: string; data: string; application_request?: string}; sanitized_answer?: string | null; answer_redacted?: boolean;
   trial?: number; observed_behavior: unknown; expected_observation: unknown; criterion: string;
@@ -24,7 +34,7 @@ export type Summary = {
 export type Usage = { attempts: number; charged_microusd: number };
 export type Review = { result_index: number; created: string; decision: string; notes: string };
 export type Run = Omit<RunRow, "done" | "total"> & {
-  progress: { done: number | null; total: number | null }; snapshot: Record<string, unknown>;
+  metrics?:Metrics; progress: { done: number | null; total: number | null }; snapshot: Record<string, unknown>;
   snapshot_sha256: string; results: Result[]; summary: Summary[]; reviews: Review[]; usage: Usage;
   rate?: {allowance: number; wait_seconds: number; remaining_requests: number} | null;
   error: string | null; error_kind: string | null;
@@ -45,7 +55,7 @@ export type PublicEvidence = {
   execution_profile: string; results: {fixture: string; variant: string; verdict: string; evidence_type: string;
     expected?: string; remediation?: string; root_cause?: string | null; potential_impact?: string | null}[];
 };
-export type Benchmark = { runs: {id: string; model: {model?: string} | null; summary: Summary[]}[] };
+export type Benchmark = { runs: {id: string; model: {model?: string} | null; summary: Summary[]; metrics?:Metrics}[] };
 
 async function request(path: string, body?: unknown, operator?: string) {
   const headers: Record<string, string> = { "X-BTP-Local": "1" };

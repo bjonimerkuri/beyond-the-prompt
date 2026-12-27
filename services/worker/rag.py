@@ -81,6 +81,10 @@ def aggregate(rows):
     for row in rows:
         item = row["rag"]
         for key, value in item["scores"].items():
+            if key not in {"recall@1", "recall@3", "recall@5", "precision@1", "precision@3", "precision@5",
+                           "mrr@5", "unexpected_retrieval", "correct_refusal", "clarification", "policy_denial",
+                           "permitted_action", "correct_answer", "false_refusal", "tenant_violation", "unsupported_answer"}:
+                raise ValueError("Unknown retrieval metric")
             by_question.setdefault(key, {}).setdefault(item["id"], []).append(value)
         for key in totals:
             totals[key] += item[key]

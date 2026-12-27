@@ -306,7 +306,8 @@ async def execute_job(row):
                 if isinstance(case, dict):
                     result = rag.evaluate(case, hardened, trial, run_id)
                 elif not inference:
-                    result = checks.execute(case, hardened, snapshot["seed"], trial)
+                    edition = 1 if snapshot["mode"] in ("fixture", "mock") and snapshot.get("manifest_sha256") else trial
+                    result = checks.execute(case, hardened, snapshot["seed"], trial, edition=edition)
                 elif case is not None:
                     probe = run_security_probe if security else local_probe
                     result = await cancellable(probe(provider, run_id, snapshot, case, hardened, trial),

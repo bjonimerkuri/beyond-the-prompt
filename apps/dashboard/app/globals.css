@@ -46,3 +46,6 @@ pre,code,.mono{font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overf
 .benchmark-grid .summary-grid { grid-template-columns:minmax(0,1fr); }
 .benchmark-grid .card { overflow-wrap:anywhere; }
 .table th { white-space:normal; }
+.rule, .cols > *, details, .card { min-width:0; overflow-wrap:anywhere }
+input[type=file] { max-width:100% }
+.benchmark-grid .cols { grid-template-columns:1fr }

@@ -150,3 +150,55 @@ test("every workspace route and portfolio index fits desktop and mobile", async 
     }
   }
 });
+
+test("populated museum comparison, safe replay and mobile evidence",async({page})=>{
+  test.setTimeout(90000);
+  const capture=async(name:string)=>{
+    if(process.env.BTP_CAPTURE_V2==="1"){
+      await mkdir("../../docs/screenshots",{recursive:true});
+      await page.screenshot({path:"../../docs/screenshots/"+name+".png"});
+    }
+  };
+  await page.goto("/experiments");
+  await page.getByRole("button",{name:"Regression Check"}).click();
+  await expect(page.getByText(/Server-verified plan/)).toBeVisible();
+  await capture("offline-plan");
+  async function submit(){
+    await page.getByLabel("Authorize the built-in reference pair").check();
+    await page.getByRole("button",{name:"Queue experiment"}).click();
+    await expect(page.getByText("132/132 conclusive")).toBeVisible({timeout:20000});
+    return new URL(page.url()).searchParams.get("run")!;
+  }
+  const first=await submit();
+  const section=page.getByRole("heading",{name:"Evaluation reliability"});
+  await section.evaluate(node=>node.scrollIntoView({block:"start"}));
+  await capture("paired-evidence");
+  await page.getByText("Retrieval and answer quality").last().click();
+  await expect(page.getByText(/citation_precision/).last()).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await section.evaluate(node=>node.scrollIntoView({block:"start"}));
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await capture("mobile-evidence");
+  const pending=page.waitForEvent("download");
+  await page.getByText("Download private manifest").click();
+  const file=await pending;
+  await page.goto("/experiments");
+  await page.getByText("Prepare replay from private manifest").click();
+  await page.getByLabel("Offline manifest").setInputFiles((await file.path())!);
+  await expect(page.getByText(/Server-verified plan/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Queue experiment"})).toBeDisabled();
+  const second=await submit();
+  expect(second).not.toBe(first);
+  await page.goto("/comparison");
+  await page.getByRole("combobox",{name:"Run A",exact:true}).selectOption(first);
+  await page.getByRole("combobox",{name:"Run B",exact:true}).selectOption(second);
+  await page.getByText("Freeze A and check B").click();
+  await expect(page.getByText("Regression gate · pass")).toBeVisible();
+  await page.getByText("Compare persisted runs").click();
+  await expect(page.getByText("132/132 conclusive")).toHaveCount(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({width:1440,height:1000});
+  await capture("offline-gate");
+  const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+  expect(scan.violations.map(v=>v.id)).toEqual([]);
+});

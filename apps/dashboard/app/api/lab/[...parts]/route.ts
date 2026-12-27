@@ -1,5 +1,5 @@
 const backend = "http://127.0.0.1:8000";
-const allowed = /^(?:applications|research-findings(?:\/(?:presentation|[0-9]+\/disclosure))?|cases|fixtures|platform|generate|source-review(?:\/[a-z-]+)?|suites\/(?:json|yaml)(?:\/export)?|approvals|benchmark-plans|benchmarks|retests|inference\/stop|runs(?:\/[a-z0-9]{1,64}(?:\/(?:cancel|public|reviews\/[0-9]+|reports\/(?:private|public)\/(?:md|json|html)))?)?)$/;
+const allowed = /^(?:history\/[0-9]{1,7}|preview|replay|presets|regression|applications|research-findings(?:\/(?:presentation|[0-9]+\/disclosure))?|cases|fixtures|platform|generate|source-review(?:\/[a-z-]+)?|suites\/(?:json|yaml)(?:\/export)?|approvals|benchmark-plans|benchmarks|retests|inference\/stop|runs(?:\/[a-z0-9]{1,64}(?:\/(?:progress|manifest|baseline|cancel|public|reviews\/[0-9]+|reports\/(?:private|public)\/(?:md|json|html)))?)?)$/;
 const limit = 1_000_000;
 
 async function forward(request: Request, context: { params: Promise<{ parts: string[] }> }) {

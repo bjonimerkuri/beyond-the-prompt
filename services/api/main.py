@@ -434,25 +434,37 @@ def stop_inference(request: Request):
 
 
 @app.get("/api/runs")
-def list_runs():
+@app.get("/api/history/{offset}")
+def list_runs(offset: int = 0):
+    if not 0 <= offset <= 1000000:
+        raise HTTPException(422, "Invalid page")
     with connection() as db:
         return [dict(row) for row in db.execute(
-            "SELECT id, created, status, done, total FROM runs LEFT JOIN jobs USING(id) ORDER BY created DESC LIMIT 200"
+            "SELECT id, created, status, done, total FROM runs LEFT JOIN jobs USING(id) ORDER BY created DESC, id DESC LIMIT 200 OFFSET ?", (offset,)
         )]
 
 
 @app.get("/api/runs/{run_id}")
 def get_run(run_id: str):
+    return load_run(run_id)
+
+
+@app.get("/api/runs/{run_id}/progress")
+def progress(run_id: str):
+    return load_run(run_id, lightweight=True)
+
+
+def load_run(run_id, lightweight=False):
     with connection() as db:
         db.execute("BEGIN")
         row = db.execute("SELECT * FROM runs LEFT JOIN jobs USING(id) WHERE id = ?", (run_id,)).fetchone()
         if row is None:
             raise HTTPException(404, "Run missing")
-        reviews = db.execute(
+        reviews = [] if lightweight else db.execute(
             "SELECT result_index, created, decision, notes FROM reviews WHERE run_id = ? ORDER BY rowid",
             (run_id,),
         ).fetchall()
-        results = [json.loads(trial["body"]) for trial in db.execute(
+        results = [] if lightweight else [json.loads(trial["body"]) for trial in db.execute(
             """SELECT body, position FROM trials WHERE run_id = ?
                UNION ALL SELECT body, position FROM inference_trials WHERE run_id = ? ORDER BY position""",
             (run_id, run_id),
@@ -473,6 +485,8 @@ def get_run(run_id: str):
             wait = db.execute("SELECT until FROM capacity_waits WHERE run_id = ?", (run_id,)).fetchone()
             rate = {"allowance": allowance, "wait_seconds": max(0, wait["until"] - now) if wait else 0,
                     "remaining_requests": max(0, (snapshot.get("max_requests") or 0) - usage["attempts"])}
+        if lightweight:
+            return {"status": row["status"], "progress": {"done":row["done"],"total":row["total"]}, "rate": rate}
         compiled = db.execute("SELECT body FROM run_manifests WHERE run_id=?", (run_id,)).fetchone()
         accounting = [dict(item) for item in db.execute(
             "SELECT status,count(*) AS attempts,sum(charged) AS microusd FROM usage WHERE run_id=? GROUP BY status",
@@ -509,6 +523,8 @@ class BenchmarkRequest(Input):
 
 
 def comparison_signature(snapshot):
+    if snapshot.get("manifest_sha256") and snapshot.get("mode") in {"fixture","mock"}:
+        return ("v5", snapshot["manifest_sha256"])
     return tuple(snapshot.get(key) for key in (
         "application", "code_sha256", "gateway_code_sha256", "scope", "cases", "seed", "repetitions", "mode", "experiment",
         "dataset", "inference_parameters", "proposal_sha256", "security_protocol",
@@ -580,6 +596,9 @@ def public_projection(run):
                 or verdict not in {"pass", "fail", "inconclusive", "error", "skipped"}
                 or kind not in {"legacy-fixture", "deterministic-fixture", "mock-inference", "simulated-inference", "provider-inference"}):
             raise HTTPException(409, "Unrecognized evidence format")
+        if result.get("measurement") not in {None, "model-backed-control", "museum-rag", "connectivity",
+                                              "application-control", "model-formatting-or-legacy"}:
+            raise HTTPException(409, "Unrecognized measurement")
         review = reviews.get(index)
         scenario = workflows.SCENARIOS.get(fixture)
         if fixture == "museum-rag" and result.get("rag"):
@@ -604,7 +623,15 @@ def public_projection(run):
     profile = run["snapshot"]["profile"]
     if profile not in {"reference-v1", "reference-v2"}:
         raise HTTPException(409, "Unrecognized execution profile")
-    return {"scope": SCOPE, "execution_profile": profile, "results": records}
+    output = {"scope": SCOPE, "execution_profile": profile, "results": records}
+    if run.get("metrics"):
+        identifier = run["snapshot"].get("manifest_sha256")
+        if not isinstance(identifier, str) or len(identifier) != 64 or set(identifier) - set("0123456789abcdef"):
+            raise HTTPException(409, "Invalid provenance")
+        output.update(metrics=run["metrics"], provenance={"manifest_sha256":identifier,
+                      "dataset":"museum-v1" if run["snapshot"].get("dataset") else "reference",
+                      "repetitions":run["snapshot"]["repetitions"], "scorer":"paired-v1"})
+    return output
 
 class Retest(Input):
     original: str

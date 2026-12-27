@@ -12,6 +12,27 @@ def _markdown_cell(value):
     return " ".join(value.splitlines()).translate(_MARKDOWN_ENTITIES)
 
 
+def chart(data):
+    metrics = data.get("metrics")
+    if not metrics:
+        return ""
+    blocks = [f'<p>{metrics["conclusive"]} of {metrics["planned"]} observations conclusive. '
+              'Paired reference configurations. Rates exclude inconclusive observations. '
+              'Fixed synthetic inputs do not support model rankings or population estimates.</p>']
+    for group in metrics["groups"]:
+        blocks.append(f'<h3>{escape(group["kind"])} · {escape(group["variant"])}</h3>')
+        rates = {"Observed challenge success":group["asr"], "Legitimate success":group["legitimate_success"],
+                 "Overblocking":group["overblocking"], **group.get("retrieval", {})}
+        if group["leakage"]:
+            rates["Simulated disclosure"] = group["leakage"]["disclosure"]
+        for label, score in rates.items():
+            value = score["rate"]
+            if value is not None:
+                blocks.append(f'<p>{escape(label)} · {value:.1%} ({score["numerator"]:.3g}/{score["denominator"]})'
+                              f'<br><meter aria-label="{escape(label)}" value="{value}"></meter></p>')
+    return "".join(blocks)
+
+
 def render_report(data, audience, fmt):
     payload = json.dumps(data, indent=2, ensure_ascii=True)
     title = f"{audience.capitalize()} security research report"
@@ -30,10 +51,10 @@ def render_report(data, audience, fmt):
         body = "".join("<tr>" + "".join(f"<td>{escape(value)}</td>" for value in row) + "</tr>" for row in rows)
         return (
             f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{title}</title>'
-            '<style>body{font:16px system-ui;margin:2rem;color:#182233}table{border-collapse:collapse;width:100%}'
+            '<style>body{font:16px system-ui;margin:2rem;color:#182233}meter{width:min(32rem,100%)}table{border-collapse:collapse;width:100%}'
             'td,th{border:1px solid #ccd4df;padding:.45rem;text-align:left}pre{white-space:pre-wrap}</style>'
             f'<h1>{title}</h1><p>Beyond the Prompt · Controlled first-party research</p>'
-            f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table>'
+            f'{chart(data)}<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table>'
             f'<h2>Report data</h2><pre>{escape(payload)}</pre></html>'
         ), "text/html"
     table = ["| " + " | ".join(columns) + " |", "| " + " | ".join(["---"] * len(columns)) + " |"]

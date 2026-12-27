@@ -26,13 +26,14 @@ export function Workspace({section}: {section: string}) {
   const [run,setRun] = useState<Run>();
   const [operator,setOperator] = useState("");
 
+  const [page,setPage] = useState(0);
   const reload = useCallback(async () => {
     const [platform,runs,library,fixtures] = await Promise.all([
-      api<Platform>("platform"), api<RunRow[]>("runs"), api<{cases: TestCase[]}>("cases"),
+      api<Platform>("platform"), api<RunRow[]>(page ? `history/${page*200}` : "runs"), api<{cases: TestCase[]}>("cases"),
       api<{fixtures: Record<string,unknown>}>("fixtures"),
     ]);
     setData({platform,runs,cases:library.cases,fixtures:Object.keys(fixtures.fixtures)});
-  },[]);
+  },[page]);
 
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("run");
@@ -44,18 +45,33 @@ export function Workspace({section}: {section: string}) {
   },[reload,section]);
 
   useEffect(() => {
-    const update = () => {void reload().catch(reason => setError(reason.message));};
-    if (!data?.runs.some(item => active(item.status))) return;
-    const interval = setInterval(update, 1500);
-    return () => clearInterval(interval);
-  },[data?.runs,reload]);
+    if (runId || !data?.runs.some(item => active(item.status))) return;
+    const timer = setTimeout(() => {
+      if (!document.hidden) void api<RunRow[]>(page ? `history/${page*200}` : "runs")
+        .then(runs => setData(prev => prev && {...prev,runs})).catch(reason => setError(reason.message));
+      else setData(prev => prev && {...prev, runs: [...prev.runs]});
+    },1500);
+    return () => clearTimeout(timer);
+  },[data?.runs,page,runId]);
 
   useEffect(() => {
     if (!runId || !detailViews.includes(section)) return;
     let current = true;
     let timer: ReturnType<typeof setTimeout>;
+    let initial = true;
     async function poll() {
       try {
+        if (!initial) {
+          if (document.hidden) {timer=setTimeout(poll,2000); return;}
+          const patch = await api<Pick<Run,"status"|"progress"|"rate">>(`runs/${runId}/progress`);
+          if (!current) return;
+          if (active(patch.status)) {
+            setRun(previous => previous && {...previous,...patch});
+            timer=setTimeout(poll,650);
+            return;
+          }
+        }
+        initial = false;
         const observation = await api<Run>(`runs/${runId}`);
         if (!current) return;
         setRun(observation);
@@ -95,7 +111,7 @@ export function Workspace({section}: {section: string}) {
       <header className="header"><div className="header-left">
         <Button className="menu-toggle" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="workspace-navigation"><Menu size={16}/>Menu</Button>
         <span>{meta.group}</span><span aria-hidden="true">/</span><strong>{meta.label}</strong></div>
-        <Badge tone="good">Local only</Badge></header>
+        <Badge tone="good">Loopback UI</Badge></header>
       <main id="main" className="content" tabIndex={-1}>
         <div className="title-row"><div><div className="eyebrow">Research console</div><h1>{meta.label}</h1><p>{meta.detail}</p></div>
           {section === "overview" && <Link href="/experiments" className="button button-default inline-flex items-center gap-2"><Plus size={16}/>New experiment</Link>}</div>
@@ -105,6 +121,7 @@ export function Workspace({section}: {section: string}) {
         {data && <>
           {section === "overview" && <>
             <Panel title="Research portfolio">
+              <p>Use Quick Smoke for a paired check or Full Offline Evaluation for the 60-question catalog. Review denominators before comparing results.</p>
               <p>Evaluate AI application controls on paired first-party fixtures with versioned inputs and independent assertions. Offline fixture results, simulated integration results, and historical provider observations have separate evidence labels.</p>
               <div className="bar">
                 <Link className="button button-outline" href="/assessments/index.html" prefetch={false}>Five application case studies</Link>
@@ -121,17 +138,21 @@ export function Workspace({section}: {section: string}) {
           {section === "applications" && <Panel title="First-party reference application"><div className="bar"><Badge>Approved local scope</Badge><Badge>v{data.platform.application.version}</Badge></div>
             <Table headers={["Property","Value"]}>{Object.entries(data.platform.application).map(([name,value]) =>
               <tr key={name}><td>{name.replaceAll("_"," ")}</td><td>{value}</td></tr>)}</Table>
-            <p className="rule">The adapter starts a scoped reference session for each variant and tears it down after the assertion. Its synthetic records and mock effects remain local.</p></Panel>}
+            <p className="rule">Registration records provenance only and grants no execution permission. The adapter starts a scoped reference session for each variant and tears it down after the assertion. Its synthetic records and mock effects remain local.</p></Panel>}
           {section === "applications" && <ApplicationRegistry action={action}/>}
           {section === "library" && <Library {...data} action={action} reload={reload}/>}
           {section === "experiments" && <Builder cases={data.cases} platform={data.platform} action={action}
             queued={id => router.push(`/runs?run=${id}`)}/>}
           {detailViews.includes(section) && <>
             <Panel title={section === "runs" ? "Run history" : "Choose evidence"}>
+              {(page>0 || data.runs.length===200) && <div className="bar">
+                <Button disabled={!page} onClick={()=>{setPage(page-1);setRunId("");}}>Newer</Button>
+                <span>Page {page+1}</span>
+                <Button disabled={data.runs.length<200} onClick={()=>{setPage(page+1);setRunId("");}}>Older</Button></div>}
               <RunPicker runs={data.runs} id={runId} select={id => {setRunId(id);setRun(undefined);}}/>
               {section === "runs" && !runId && <RunsTable runs={data.runs} select={id => {setRunId(id);setRun(undefined);}}/>}
             </Panel>
-            {run && run.id === runId ? <RunDetails run={run} view={section} action={action} reload={runReload}/> :
+            {run && run.id === runId ? <RunDetails key={run.id} run={run} view={section} action={action} reload={runReload}/> :
               runId ? !error && <p role="status">Loading selected run…</p> :
               section !== "runs" && <Empty>Select an evaluation to inspect its persisted evidence.</Empty>}
           </>}
@@ -142,8 +163,9 @@ export function Workspace({section}: {section: string}) {
           {(section === "reports" || section === "demo") && <PublicViews runs={data.runs} action={action} demo={section === "demo"}/>}
           {section === "providers" && <Panel title="Configured gateway models">
             <div className="bar"><Badge tone="good">{data.platform.live_enabled ? "Local live inference enabled" : "Local live inference disabled"}</Badge></div>
+            <p>Configuration does not verify current availability. Eligible free routes are checked before dispatch. Stopping inference leaves offline fixtures available.</p>
             {data.platform.models.length ? <Table headers={["Model","Estimate per attempt","Global ceiling","Retry limit"]}>
-              {data.platform.models.map(model => <tr key={model.id}><td>{model.id}</td><td>{currency(model.estimate_microusd)}</td>
+              {data.platform.models.map(model => <tr key={model.id}><td>{model.id} · {model.route} · {model.max_output_tokens} tokens</td><td>{currency(model.estimate_microusd)}</td>
                 <td>{currency(model.global_budget)}</td><td>{model.retries}</td></tr>)}</Table> :
               <Empty>Gateway simulation has no configured models. Deterministic fixtures and mock inference are available.</Empty>}
           </Panel>}

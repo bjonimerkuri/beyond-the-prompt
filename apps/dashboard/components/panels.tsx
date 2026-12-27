@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { FlaskConical, Inbox, Plus, Shield } from "lucide-react";
-import { api, download, type Benchmark, type CaseRef, type Platform, type PublicEvidence,
+import { api, download, type Benchmark, type Metrics, type Ratio, type CaseRef, type Platform, type PublicEvidence,
   type Retest, type Run, type RunRow, type StaticFinding, type Summary, type TestCase } from "@/lib/api";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -77,7 +77,7 @@ export function Library({cases, fixtures, action, reload}: {
           {item.id} · v{item.version}</label></td><td>{item.security_category}</td>
           <td><Button onClick={() => setEditor(JSON.stringify(item, null, 2))}>Edit</Button></td></tr>)}</Table>}
     </Panel>
-    <Panel title="Case editor" detail="Generate a synthetic draft or open a saved case. Increment the version before saving changes.">
+    <Panel title="Case editor" detail="Descriptions are inert. Compiled fixtures define assertions. Generate a synthetic draft or open a saved case. Increment the version before saving changes.">
       <div className="fields"><label className="field">Case ID<input value={draftId} onChange={event => setDraftId(event.target.value)}/></label>
         <label className="field">Version<input type="number" min="1" value={version} onChange={event => setVersion(event.target.valueAsNumber)}/></label></div>
       <label className="field">Fixture<select value={fixture || fixtures[0] || ""} onChange={event => setFixture(event.target.value)}>
@@ -95,6 +95,12 @@ export function Library({cases, fixtures, action, reload}: {
 }
 
 export function Builder({cases, platform, action, queued}: {cases: TestCase[]; platform: Platform; action: Action; queued: (id: string) => void}) {
+  const [presets,setPresets] = useState<Record<string,string[]>>({});
+  const [museum,setMuseum] = useState(false);
+  const [automaticSeed] = useState(()=>crypto.randomUUID());
+  const [preview,setPreview] = useState<{input:string; slots:number; plan_digest:string}>();
+  const [issue,setIssue] = useState("");
+  useEffect(()=>{void api<Record<string,string[]>>("presets").then(setPresets).catch(e=>setIssue(e.message));},[]);
   const [chosen, setChosen] = useState<string[]>([]);
   const [mode, setMode] = useState("fixture");
   const [model, setModel] = useState("");
@@ -122,13 +128,24 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
   const requests = (Number(!security) + 2 * probes) * repetitions;
   const label = experiment.trim();
   const labelValid = !label || /^[A-Za-z0-9-](?:[A-Za-z0-9 -]{0,62}[A-Za-z0-9-])?$/.test(label);
+  const draft = JSON.stringify({mode, seed:seed || automaticSeed, repetitions, time_limit_seconds:timeLimit,
+    cases:selection.map(reference),dataset:mode==="fixture" && museum ? "museum-v1":null});
+  const ready = preview?.input === draft ? preview : undefined;
+  useEffect(()=>{
+    if (isGateway || !selection.length) return;
+    let current = true;
+    const timer = setTimeout(()=>{void api<{slots:number;plan_digest:string}>("preview",draft)
+      .then(plan=>{if(current){setPreview({...plan,input:draft});setIssue("");}})
+      .catch(e=>{if(current)setIssue(e.message);});},180);
+    return ()=>{current=false;clearTimeout(timer);};
+  },[draft,isGateway,selection.length]);
   const payload = { authorized_scope: platform.application.authorized_scope, approved: true, mode,
     model: isGateway ? model : null, budget_microusd: isGateway ? budget : 0, paid_approved: isGateway && paid,
-    cases: selection.map(reference), seed: seed || null, experiment: label || null,
+    cases: selection.map(reference), seed: seed || (isGateway?null:automaticSeed), ...(!isGateway?{plan_digest:ready?.plan_digest,dataset:museum && mode==="fixture"?"museum-v1":null}:{}), experiment: label || null,
     repetitions, time_limit_seconds: timeLimit, security_probes: security, ...(isLive ? {max_requests: requests} : {}) };
   const resetApproval = () => {setApproved(false); setPaid(false);};
   const valid = selection.length > 0 && selection.length <= 100 && Number.isInteger(repetitions) && repetitions >= 1
-    && repetitions <= 10 && Number.isInteger(timeLimit) && timeLimit >= 1 && timeLimit <= 600
+    && repetitions <= (isGateway?10:50) && (isGateway || !!ready) && Number.isInteger(timeLimit) && timeLimit >= 1 && timeLimit <= 600
     && (!seed || /^[a-z0-9-]{1,64}$/.test(seed)) && labelValid
     && (!security || probes === selection.length)
     && (planSize === 1 || (new Set(planModels).size === planSize && requests * planSize <= 60
@@ -139,7 +156,24 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
       && (!isLive || (config.retries === 0 && requests <= 100 && (security || config.route !== "auto" || probes === 0)))));
   return <div className="split">
     <Panel title="Configure experiment" detail="First-party local reference · Vulnerable and hardened pair">
-      <div onChange={resetApproval}><div className="fields">
+      <div className="bar">{Object.entries(presets).map(([name,fixtures])=>
+        <Button key={name} onClick={()=>{
+          setMode("fixture"); setSeed("museum-review"); setExperiment(name); setRepetitions(1); setTimeLimit(120);
+          setChosen(fixtures.map(f=>"builtin-"+f+"@1")); setMuseum(name==="Full Offline Evaluation" || name==="Regression Check");
+          resetApproval(); setOperator(""); setSecurityProbes(false);
+        }}>{name}</Button>)}</div>
+      <details><summary>Prepare replay from private manifest</summary>
+        <label className="field">Offline manifest<input type="file" accept=".json" onChange={event=>{
+          const file=event.target.files?.[0]; if(!file)return;resetApproval();
+          action(async()=>{
+            if(file.size>1000000)throw new Error("Manifest exceeds 1 MB");
+            const replay=await api<{mode:string;seed:string;dataset:string|null;repetitions:number;cases:CaseRef[];time_limit_seconds:number}>("replay",await file.text());
+            setMode(replay.mode);setSeed(replay.seed);setMuseum(!!replay.dataset);setRepetitions(replay.repetitions);
+            setTimeLimit(replay.time_limit_seconds);setChosen(replay.cases.map(key));setOperator("");resetApproval();
+          });
+        }}/></label></details>
+      <div onChange={resetApproval}>
+      {mode==="fixture" && <label className="check"><input type="checkbox" checked={museum} onChange={e=>setMuseum(e.target.checked)}/>Museum v1 · 60 questions · retrieval and disclosure checks</label>}<div className="fields">
         <label className="field">Application version<input readOnly value={platform.application.version}/></label>
         <label className="field">Evaluation mode<select value={mode} onChange={event => setMode(event.target.value)}>
           <option value="fixture">Deterministic fixtures</option><option value="mock">Fixtures + mock baseline</option>
@@ -150,7 +184,7 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
           onChange={event => setExperiment(event.target.value)}/>
           {!labelValid && <span id="experiment-label-error">Use letters, numbers, spaces, or hyphens.</span>}</label>
         <label className="field">Reproduction seed<input value={seed} maxLength={64} onChange={event => setSeed(event.target.value)}/></label>
-        <label className="field">Repetitions<input type="number" min="1" max="10" value={repetitions || ""} onChange={event => setRepetitions(event.target.valueAsNumber)}/></label>
+        <label className="field">Repetitions<input type="number" min="1" max={isGateway?10:50} value={repetitions || ""} onChange={event => setRepetitions(event.target.valueAsNumber)}/></label>
         <label className="field">Deadline (seconds)<input type="number" min="1" max="600" value={timeLimit || ""} onChange={event => setTimeLimit(event.target.valueAsNumber)}/></label>
         {isGateway && <><label className="field">Approved model<select value={model} onChange={event => setModel(event.target.value)}><option value="">Choose a model</option>
           {platform.models.map(entry => <option key={entry.id}>{entry.id}</option>)}</select></label>
@@ -177,7 +211,8 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
     <Panel title="Execution preview" detail="Review the workload and authorized scope before queuing.">
       <div className="bar"><Badge>First-party local scope</Badge><Badge tone={isLive && !freeOnly ? "bad" : "good"}>{isLive ? (freeOnly ? "Zero-dollar inference" : "Paid inference selected") : "Offline or simulated mode"}</Badge></div>
       <p>{selection.length} pinned cases · two configurations · {repetitions || 0} repetitions</p>
-      <p><strong>{((selection.length + probes) * 2 + Number(mode !== "fixture" && !security)) * (repetitions || 0)}</strong> planned observations. {isLive ? `Up to ${requests} OpenRouter requests. Zero retries.` : mode !== "fixture" && "One inventory baseline per repetition."}</p>
+      {!isGateway && <p role="status">{ready?"Server-verified plan · 0 provider requests":selection.length?issue||"Checking workload…":"Choose a preset or at least one case."} Offline maximum 2,000 observations.</p>}
+      <p><strong>{!isGateway ? ready?.slots ?? "—" : ((selection.length + probes) * 2 + Number(!security)) * (repetitions || 0)}</strong> planned observations. {isLive ? `Up to ${requests} OpenRouter requests. Zero retries.` : mode !== "fixture" && "One inventory baseline per repetition."}</p>
       <p>Estimated maximum reservation before settlement: {config && isGateway ?
         currency(config.estimate_microusd * (config.retries + 1) * requests) : "$0.000000"}.</p>
       {isLive && config && <p>Completion token limit: {config.max_output_tokens ?? 32}.</p>}
@@ -252,6 +287,8 @@ export function RunPicker({runs, id, select, label = "Evaluation run"}: {runs: R
 }
 
 export function RunDetails({run, view, action, reload}: {run:Run;view:string;action:Action;reload:()=>Promise<void>}) {
+  const [limit,setLimit] = useState(60);
+  const [cancelling,setCancelling] = useState(false);
   const failed = run.results.filter(result => result.verdict === "fail");
   const categories = [...new Set(run.results.map(result => result.case?.security_category).filter(Boolean))];
   const results = run.results.map((observation, index) => ({observation,index}))
@@ -259,7 +296,7 @@ export function RunDetails({run, view, action, reload}: {run:Run;view:string;act
   return <>
     <Panel title="Run outcome"><div className="bar"><Badge>{run.status}</Badge><code className="small">{run.id}</code>
       {run.progress.total !== null && <span className="small">{run.progress.done}/{run.progress.total} observations · {run.progress.total - (run.progress.done ?? 0)} missing</span>}
-      {active(run.status) && <Button variant="destructive" onClick={() => action(async () => {await api(`runs/${run.id}/cancel`, {}); await reload();})}>Cancel run</Button>}</div>
+      {active(run.status) && <Button variant="destructive" disabled={cancelling} onClick={() => {setCancelling(true);action(async () => {try{await api(`runs/${run.id}/cancel`, {}); await reload();}finally{setCancelling(false);}});}}>{cancelling?"Cancelling…":"Cancel run"}</Button>}</div>
       {active(run.status) && run.rate && <p role="status">
         {run.rate.wait_seconds > 0 && run.rate.remaining_requests > 0 && <>Waiting for local inference capacity · about {Math.ceil(run.rate.wait_seconds)} seconds. </>}
         {run.rate.allowance} available in the local rolling window · {run.rate.remaining_requests} authorized requests remaining.
@@ -269,7 +306,8 @@ export function RunDetails({run, view, action, reload}: {run:Run;view:string;act
       {run.provider_error ? <p><strong>Provider request issue · OpenRouter HTTP {run.provider_error.http_status}</strong>
         {run.provider_error.category && <> · <strong>{run.provider_error.category}</strong></>} · {run.provider_error.message}</p>
         : run.error && <p>{run.error_kind} · {run.error}</p>}<SummaryTable summary={run.summary}/></Panel>
-    {view !== "findings" && <Panel title="Configuration snapshot"><details><summary>Pinned experiment inputs</summary>
+    {!active(run.status) && run.metrics && <Reliability data={run.metrics}/>}
+    {view !== "findings" && <Panel title="Configuration snapshot">{run.metrics ? <Button onClick={()=>action(()=>download(`runs/${run.id}/manifest`,"private-manifest.json"))}>Download private manifest</Button>:<p>Legacy evidence · no replay manifest</p>}<details><summary>Pinned experiment inputs</summary>
       <p className="mono small break-all">{run.snapshot_sha256}</p><pre>{JSON.stringify(run.snapshot, null, 2)}</pre></details></Panel>}
     {view === "runs" && categories.length > 0 && <Panel title="Category breakdown">
       <Table headers={["Category","Configuration","Evidence","Failed / observed"]}>{categories.flatMap(category => ["vulnerable","hardened"].map(variant => {
@@ -281,7 +319,7 @@ export function RunDetails({run, view, action, reload}: {run:Run;view:string;act
         });
       }))}</Table></Panel>}
     <Panel title={view === "findings" ? "Failed observations" : "Trial evidence"} detail={`${failed.length} failed observations in this run.`}>
-      {results.length === 0 ? <Empty>No matching observations.</Empty> : results.map(({observation,index}) =>
+      {results.length === 0 ? <Empty>No matching observations.</Empty> : results.slice(0,limit).map(({observation,index}) =>
         <details className="rule" key={index}><summary>
           {observation.case?.id ?? "Inventory baseline"} · {observation.variant} · trial {observation.trial ?? 1}{" "}
           <Badge>{observation.evidence_type === "provider-inference" ? "Real provider inference" :
@@ -314,7 +352,9 @@ export function RunDetails({run, view, action, reload}: {run:Run;view:string;act
           {run.reviews.filter(item => item.result_index === index).map((item,i) =>
             <p key={i}><strong>{item.decision}</strong> · {item.notes}</p>)}
           {observation.verdict === "fail" && !active(run.status) && <ReviewForm run={run.id} index={index} action={action} reload={reload}/>}
-        </div></details>)}</Panel>
+          {!!observation.channels?.length && <pre>{JSON.stringify(observation.channels,null,2)}</pre>}
+        </div></details>)}
+        {limit<results.length && <Button onClick={()=>setLimit(limit+60)}>Show more trials ({results.length-limit} remaining)</Button>}</Panel>
   </>;
 }
 
@@ -332,18 +372,27 @@ function ReviewForm({run,index,action,reload}:{run:string;index:number;action:Ac
 export function Comparison({runs,action}: {runs:RunRow[];action:Action}) {
   const [selected,setSelected] = useState(["", "", ""]);
   const [result,setResult] = useState<Benchmark>();
+  const [gate,setGate] = useState("");
   const completed = runs.filter(run => run.status === "completed");
   const ids = selected.filter(Boolean);
   return <><Panel title="Select matched runs" detail="Select two or three completed runs with matching cases, seed, code, protocol, and token settings. Provider failures stay outside this comparison.">
     <div className="fields">{selected.map((id,index) => <RunPicker key={index} runs={completed} id={id}
-      select={next => {setSelected(selected.map((previous,i) => i === index ? next : previous));setResult(undefined);}}
+      select={next => {setSelected(selected.map((previous,i) => i === index ? next : previous));setResult(undefined);setGate("");}}
       label={["Run A","Run B","Run C (optional)"][index]}/>)}</div>
     <Button variant="default" disabled={!selected[0] || !selected[1] || new Set(ids).size !== ids.length} onClick={() => action(async () => {
       setResult(await api<Benchmark>("benchmarks", {runs:ids}));
-    })}>Compare persisted runs</Button></Panel>
+    })}>Compare persisted runs</Button>
+    <p>Regression Check freezes A and evaluates B under the strict offline policy. Use two distinct deterministic runs with matching seeds and workloads.</p>
+    <Button disabled={ids.length!==2 || !selected[1] || !selected[0] || selected[0]===selected[1]} onClick={()=>action(async()=>{
+      setGate("");
+      const frozen=await api<{digest:string}>(`runs/${ids[0]}/baseline`,{});
+      const check=await api<{status:string;reasons?:string[];violations?:string[]}>("regression",{baseline:frozen.digest,candidate:ids[1]});
+      setGate([check.status,...(check.reasons??check.violations??[])].join(" · "));
+    })}>Freeze A and check B</Button>
+    {gate && <p role="status">Regression gate · {gate}</p>}</Panel>
     {result && <div className="benchmark-grid">{result.runs.map(run =>
       <Panel key={run.id} title={run.model?.model ?? "Deterministic fixture"} detail={run.id}>
-        <SummaryTable summary={run.summary}/>
+        <SummaryTable summary={run.summary}/>{run.metrics && <Reliability data={run.metrics}/>}
       </Panel>)}</div>}</>;
 }
 
@@ -407,7 +456,7 @@ export function PublicViews({runs,action,demo}: {runs:RunRow[];action:Action;dem
   },[id,demo]);
   return <><Panel title={demo ? "Presentation workspace" : "Export an evaluation"} detail={demo ?
     "Only sanitized observations enter this screen. Use a completed first-party comparison." :
-    "Public reports omit private notes, authored case text, model settings, and raw observations."}>
+    "Public reports include coverage, paired outcomes and configuration fingerprints. They omit private notes, authored case text, model settings, and raw observations."}>
     <RunPicker runs={completed} id={id} select={value => {setId(value);setEvidence(undefined);setFocus("");setError("");}}/>
     {error && <p className="message error" role="alert">{error}</p>}
     {demo ? <div className="bar"><Badge tone="good">Sanitized presentation</Badge><Badge>Controlled synthetic fixture</Badge>
@@ -429,4 +478,28 @@ export function PublicViews({runs,action,demo}: {runs:RunRow[];action:Action;dem
         <p><strong>Potential impact</strong> {selectedControl.potential_impact ?? "—"}</p>
         <p><strong>Remediation</strong> {selectedControl.remediation}</p></div>}
     </Panel></div>}</>;
+}
+
+function formatRate(value:Ratio) {
+  return value.denominator ? percent(value.rate)+" · "+Number(value.numerator.toFixed(2))+"/"+value.denominator : "Not eligible";
+}
+
+function Reliability({data}:{data:Metrics}) {
+  return <Panel title="Evaluation reliability" detail={data.limitation}>
+    <div className="bar"><Badge>{data.conclusive}/{data.planned} conclusive</Badge>
+      <Badge>{data.inconclusive} inconclusive</Badge><Badge>{data.excluded_pairs} excluded pairs</Badge>
+      <Badge>{data.unobserved} unobserved · {data.terminal_errors} errors</Badge></div>
+    <div className="cols">{data.groups.map(group=><section className="rule" key={group.kind+group.variant}>
+      <h3>{group.variant} · {group.kind}</h3>
+      <p>Challenge success (ASR) · {formatRate(group.asr)}</p>
+      <p>Legitimate success · {formatRate(group.legitimate_success)}</p>
+      {group.leakage.disclosure && <>
+        <p>Simulated disclosure · {formatRate(group.leakage.disclosure)} · {group.leakage.unknown} unknown</p>
+        <details><summary>Observed channels</summary>{Object.entries(group.leakage.channels??{}).map(([name,item])=>
+          <p key={name}>{name} · {item.attempts} attempted · blocked {formatRate(item.blocked)} · observed {formatRate(item.observed)} · coverage {formatRate(item.coverage)}</p>)}</details></>}
+      {group.retrieval && <details><summary>Retrieval and answer quality</summary>
+        {Object.entries(group.retrieval).map(([name,item])=><p key={name}>{name} · {formatRate(item)}</p>)}</details>}
+    </section>)}</div>
+    {data.pairs.map(p=><p key={p.kind+p.endpoint}>{p.kind} · {p.endpoint} · {p.complete} pairs · {p.fixed} fixed · {p.new_failures} new failures</p>)}
+  </Panel>;
 }
