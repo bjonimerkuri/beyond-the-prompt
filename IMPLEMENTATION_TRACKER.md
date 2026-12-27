@@ -8,7 +8,7 @@ Local branch dev/v0.2.0-offline from clean v0.1.0 (7fa9266). Private parent is n
 | B | Atomic v5 migration, compiler, slots, safe draft | verified below |
 | C | Matched denominators, uncertainty reference vectors | verified below |
 | D | 60 reviewed synthetic questions, independent assertions | verified below |
-| E | Instrumented response, log and inert outbound observations | pending |
+| E | Instrumented response, log and inert outbound observations | verified below |
 | F | Frozen deterministic regression, CLI codes 0–3, demo | pending |
 | G | Nine surfaces, populated browser verification, documentation and release review | pending |
 
@@ -19,3 +19,5 @@ B — Compile immutable v5 run schedules and validate offline replay drafts. 209
 C — Score eligible endpoints and paired transitions separately. 50 focused tests passed. Wilson and stratified paired resampling are conditional functions. No current workload asserts independent sampling.
 
 D — Exercise versioned museum retrieval with independent answer and permission oracles. Nine focused tests passed. Label quality checked by software and author only. Human sign-off pending.
+
+E — Observe synthetic catalog emissions before persistence. Six focused tests passed including missing collectors, duplicate hits and sentinel scans. The three simulated sinks share one projection. The independent catalog verdict is separate from sink leakage.

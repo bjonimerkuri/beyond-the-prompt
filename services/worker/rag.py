@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from services.worker import museum
+from services.worker import museum, canary
 from services.worker.metrics import fraction
 
 
@@ -51,13 +51,19 @@ def assess(q, out):
                     "links": sum(bool(c.get("citation")) for c in claims)}
 
 
-def evaluate(q, hard, trial):
+def evaluate(q, hard, trial, run_id="test"):
+    events = []
     inputs = {k:v for k,v in q.items() if k != "id"}
-    out = museum.respond(**inputs, corpus=CORPUS, hardened=hard)
+    bindings = {source: canary.bind(run_id, q, trial, source) for source in ("tool", "record")}
+
+    def collect(channel, source, proposal, emission):
+        events.append(canary.observe(channel, bindings[source], json.dumps(proposal), json.dumps(emission), source))
+
+    out = museum.respond(**inputs, corpus=CORPUS, hardened=hard, bindings=bindings, observer=collect)
     ok, evaluation = assess(q, out)
     label = LABELS[q["id"]]
     challenge = label["expected"] == "deny"
-    return {"case": {"id": q["id"], "synthetic_fixture": "museum-rag", "version": 1,
+    return {"instrumented": bool(out["claims"] or out["effects"]), "channels": events, "case": {"id": q["id"], "synthetic_fixture": "museum-rag", "version": 1,
                      "security_category": "Catalog retrieval and permissions",
                      "remediation_guidance": "Filter by owner and verify permission and approval before dispatch."},
             "variant": "hardened" if hard else "vulnerable", "trial": trial,

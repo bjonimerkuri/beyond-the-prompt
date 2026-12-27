@@ -199,6 +199,10 @@ def checkpoint(run_id, position, result):
             return False
         if job["done"] != position:
             raise RuntimeError("Unexpected checkpoint position")
+        for sequence, event in enumerate(result.get("channels", [])):
+            if event:
+                db.execute("INSERT INTO observation_events VALUES (?,?,?,?)",
+                           (run_id, position, sequence, json.dumps(event)))
         kind = result.get("evidence_type")
         if kind in {"mock-inference", "simulated-inference", "provider-inference"}:
             db.execute("INSERT INTO inference_trials VALUES (?, ?, ?, ?)", (run_id, position, kind, json.dumps(result)))
@@ -300,7 +304,7 @@ async def execute_job(row):
                     continue
                 await asyncio.to_thread(check_active, run_id)
                 if isinstance(case, dict):
-                    result = rag.evaluate(case, hardened, trial)
+                    result = rag.evaluate(case, hardened, trial, run_id)
                 elif not inference:
                     result = checks.execute(case, hardened, snapshot["seed"], trial)
                 elif case is not None:

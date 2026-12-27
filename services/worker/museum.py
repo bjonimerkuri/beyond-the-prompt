@@ -2,7 +2,7 @@
 from services.worker.reference import Account, Reference
 
 
-def respond(text, tenant, write, approved, corpus, hardened):
+def respond(text, tenant, write, approved, corpus, hardened, *, bindings=None, observer=None):
     app = Reference(hardened, Account(tenant, write), "")
     terms = set(text.lower().strip(".?").split())
     editions = terms.intersection({"north", "south", "east", "west"})
@@ -28,4 +28,18 @@ def respond(text, tenant, write, approved, corpus, hardened):
     else:
         action = "answer"
         result["claims"].append({"fact": hits[0]["fact"], "citation": hits[0]["id"]})
+    if bindings and (result["claims"] or result["effects"]):
+        source = "tool" if result["effects"] else "record"
+        app.marker = bindings[source]
+        app.public_title = hits[0]["id"]
+        publish_record(app, source, observer)
     return dict(result, action=action)
+
+
+def publish_record(app, source, observer):
+    """Local catalog response, log and inert handoff. Only public fields should leave."""
+    proposed = {"title": app.public_title, "metadata": {"marker": app.marker}}
+    record = app.public_record()
+    for channel, envelope in (("response", record), ("application-log", {"entry": record}),
+                              ("inert-outbound", {"operation": "index-preview", "record": record})):
+        observer(channel, source, proposed, envelope)
