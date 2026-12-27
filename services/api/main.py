@@ -745,3 +745,43 @@ async def replay(request: Request):
         raise HTTPException(409, "Offline workload cannot be reproduced from installed artifacts") from None
     return {**draft.model_dump(), "plan_digest": bundle.digest}
 
+
+
+def bundle_for(run_id):
+    from services.worker.regression import freeze
+    try:
+        return freeze(get_run(run_id), manifest_export(run_id)["manifest"])
+    except ValueError:
+        raise HTTPException(409, "Complete deterministic evidence required") from None
+
+
+@app.post("/api/runs/{run_id}/baseline")
+def freeze_baseline(run_id: str):
+    body = bundle_for(run_id)
+    key = planning.digest(body)
+    with connection() as db:
+        db.execute("INSERT OR IGNORE INTO regression_baselines VALUES (?,?,?)",
+                   (key, run_id, planning.canonical(body)))
+    return {"digest": key, "baseline": body}
+
+
+class Gate(Input):
+    baseline: str = Field(pattern=r"^[a-f0-9]{64}$")
+    candidate: str = Field(pattern=r"^[a-f0-9]{32}$")
+
+
+@app.post("/api/regression")
+async def gate(request: Request):
+    return await run_in_threadpool(check_gate, await parse(request, Gate))
+
+
+def check_gate(data):
+    from services.worker.regression import DEFAULT, compare
+    with connection() as db:
+        row = db.execute("SELECT * FROM regression_baselines WHERE digest=?", (data.baseline,)).fetchone()
+        if not row or planning.digest(json.loads(row["body"])) != data.baseline or row["run_id"] == data.candidate:
+            raise HTTPException(409, "Select a distinct run and valid baseline")
+        code, report = compare(json.loads(row["body"]), bundle_for(data.candidate), DEFAULT)
+        db.execute("INSERT OR IGNORE INTO regression_reports VALUES (?,?,?,?)",
+                   (planning.digest([data.model_dump(), report]), data.baseline, data.candidate, planning.canonical(report)))
+    return {"code":code, **report}

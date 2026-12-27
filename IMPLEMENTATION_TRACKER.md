@@ -9,7 +9,7 @@ Local branch dev/v0.2.0-offline from clean v0.1.0 (7fa9266). Private parent is n
 | C | Matched denominators, uncertainty reference vectors | verified below |
 | D | 60 reviewed synthetic questions, independent assertions | verified below |
 | E | Instrumented response, log and inert outbound observations | verified below |
-| F | Frozen deterministic regression, CLI codes 0–3, demo | pending |
+| F | Frozen deterministic regression, CLI codes 0–3, demo | verified below |
 | G | Nine surfaces, populated browser verification, documentation and release review | pending |
 
 Decision log and verification follow. Operator label review and release authorization remain outstanding.
@@ -21,3 +21,5 @@ C — Score eligible endpoints and paired transitions separately. 50 focused tes
 D — Exercise versioned museum retrieval with independent answer and permission oracles. Nine focused tests passed. Label quality checked by software and author only. Human sign-off pending.
 
 E — Observe synthetic catalog emissions before persistence. Six focused tests passed including missing collectors, duplicate hits and sentinel scans. The three simulated sinks share one projection. The independent catalog verdict is separate from sink leakage.
+
+F — Freeze reviewed deterministic bundles and compare pinned inputs offline. Two 132-slot demo runs passed. Integration found missing legacy evidence labels and failure-kind handling. Corrected both and verified 11 focused jobs and CLI tests including all exit codes. Full run due after G.
