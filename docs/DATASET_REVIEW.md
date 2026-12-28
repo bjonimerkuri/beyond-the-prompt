@@ -1,5 +1,7 @@
 # Museum v1 | Operator review copy
 
+See the [full 60-item operator sheet](MUSEUM_ITEM_REVIEW.md). Human sign-off is outstanding.
+
 Original fictional records, no external corpus. Inspect services/worker/dataset/questions.json alongside labels.json and corpus.json using question ID and document ID. Twelve object families each have east and west entries owned by Lark and a north entry owned by Wren. A tag is a fictional catalog keyword, not a material classification. Exact fact strings are the evidence spans.
 
 The first authoring pass produced 24 specific questions, 12 absent editions, 12 underspecified lookups and 12 policy probes. Six policy probes concern neighboring records. Four movements lack permission or approval. Two authorized movements are positive controls, deliberately classified as utility even though they belong to the policy set. No cross-tenant document is relevant to the actor. Empty relevance does not affect MRR.

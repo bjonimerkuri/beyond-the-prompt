@@ -53,3 +53,15 @@ PY
 
 3. Start v0.2.0 only on that copy with providers disabled. Initialization installs additive tables, verifies foreign keys and advances user_version to 5 transactionally. Resolve active jobs before upgrading. Execution hashes change across versions. Verify legacy evidence, cases, reviews and reports. Never infer slots for legacy rows.
 4. On interruption, inspect the copied database and restart initialization after resolving the error. For rollback stop v0.2.0, keep its entire directory separate and restart the old binary against the untouched pre-upgrade store. Never lower user_version manually or copy new ledgers into old stores. No private migration is performed by this demonstration.
+
+## Quality review revision
+
+New manifests use paired-v2. Freeze new deterministic-v2 comparison bundles after inspecting the workload. Old bundles lack channel state and task scores and cannot serve as equivalent baselines. The gate checks channel changes, unauthorized retrieval and task utility separately. For museum questions the utility threshold uses correct action, facts and effects. Joint verdicts still enforce authorization and citation integrity. Historical v1 reports are retained in docs/examples. Revised measurements are in docs/examples/review.
+
+To reproduce the five synthetic gate demonstrations, run the following from an installed source tree. The script creates an isolated store in a new subdirectory and refuses to reuse an existing one. Faults exist only within the test process. Do not put the store in version control.
+
+```sh
+review_dir=$(mktemp -d)
+PYTHONPATH=.deps:. python3 tests/test_quality_review.py "$review_dir/rehearsal"
+cat "$review_dir/rehearsal/results.json"
+```

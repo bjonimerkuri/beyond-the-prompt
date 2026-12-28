@@ -31,3 +31,7 @@ G — Integrate planner, paired metrics, gated comparison and bounded refresh ac
 The safety pass added strict slot identity and origin checks, incomplete-channel rejection even on leaking slots, SQLite recursive trigger enforcement, ledger status display, and a separate backup restoration test. Final local verification passed 223 Python tests and six browser tests, legacy smoke, lint, types, production build and the two-run demo. See docs/V0.2.0_VERIFICATION.md for methods, performance, limitations and approval gates.
 
 The offline integration is ready for review. No private production data migration, remote work or model execution. Keep the dataset provisional until human review.
+
+### Local final quality review
+
+See [measured results and pending decisions](docs/FINAL_QUALITY_REVIEW.md). The clean rehearsal passed 231 Python and seven Chrome tests plus the legacy browser check. Five deliberate comparison scenarios agreed across the CLI and dashboard. The 60 labels await independent human review. No live run or publication authorized.
