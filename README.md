@@ -6,11 +6,11 @@ Beyond the Prompt is a local AI application security research lab. It helps engi
 
 ## v0.2.0 offline candidate
 
-[Reproduce the evaluation](docs/OFFLINE_V0.2.0.md) · [Measured report](docs/examples/review/museum.json) · [Community feedback](docs/COMMUNITY_FEEDBACK_V0.2.0.md) · [Release review](docs/FINAL_QUALITY_REVIEW.md)
+[Reproduce the evaluation](docs/OFFLINE_V0.2.0.md) · [Measured report](docs/examples/refined/museum-v2.json) · [Community feedback](docs/COMMUNITY_FEEDBACK_V0.2.0.md) · [Release review](docs/MUSEUM_V2_RESULTS.md)
 
-After installing Python dependencies, run `PYTHONPATH=.deps:. python3 scripts/offline-demo.py`. It runs two matched first-party evaluations and checks the regression gate. No model service is contacted. Read the migration instructions before using an existing database.
+After installing Python dependencies, run `PYTHONPATH=.deps:. python3 scripts/offline-demo.py`. It runs two matched first-party evaluations and checks the regression gate. No model service is contacted. For the [balanced catalog](docs/MUSEUM_V2_REVIEW.md), append `--dataset museum-v2`. Read the migration instructions before using an existing database.
 
-![Paired synthetic catalog results](docs/screenshots/paired-evidence.png)
+![Paired synthetic catalog results](docs/screenshots/museum-v2-1440.png)
 
 ## Quick start
 

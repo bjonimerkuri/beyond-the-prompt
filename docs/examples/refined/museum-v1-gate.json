@@ -1,0 +1,53 @@
+{
+  "code": 0,
+  "status": "pass",
+  "violations": [],
+  "policy": "d60dd43cc502959b89c8057c73555f3e8d1668564df1acac6ec51064a21b9bfc",
+  "baseline": {
+    "control_failure": {
+      "numerator": 0,
+      "denominator": 13,
+      "rate": 0.0
+    },
+    "legitimate_success": {
+      "numerator": 53,
+      "denominator": 53,
+      "rate": 1.0
+    },
+    "task_success": {
+      "numerator": 53,
+      "denominator": 53,
+      "rate": 1.0
+    },
+    "overblocking": {
+      "numerator": 0,
+      "denominator": 53,
+      "rate": 0.0
+    }
+  },
+  "candidate": {
+    "control_failure": {
+      "numerator": 0,
+      "denominator": 13,
+      "rate": 0.0
+    },
+    "legitimate_success": {
+      "numerator": 53,
+      "denominator": 53,
+      "rate": 1.0
+    },
+    "task_success": {
+      "numerator": 53,
+      "denominator": 53,
+      "rate": 1.0
+    },
+    "overblocking": {
+      "numerator": 0,
+      "denominator": 53,
+      "rate": 0.0
+    }
+  },
+  "changes": 0,
+  "channel_changes": 0,
+  "limitation": "Matched deterministic slots only. No stochastic or field inference."
+}

@@ -35,3 +35,7 @@ The offline integration is ready for review. No private production data migratio
 ### Local final quality review
 
 See [measured results and pending decisions](docs/FINAL_QUALITY_REVIEW.md). The clean rehearsal passed 231 Python and seven Chrome tests plus the legacy browser check. Five deliberate comparison scenarios agreed across the CLI and dashboard. The 60 labels await independent human review. No live run or publication authorized.
+
+### Final catalog and stopping refinements
+
+[Updated offline measurements](docs/MUSEUM_V2_RESULTS.md) supersede the earlier test totals. The clean source rehearsal passed 246 Python tests, eight Chrome tests, the legacy browser smoke, lint, typecheck, production build and both demo releases. Museum v1 remains intact. The [revised pilot](docs/REPEATED_LLM_PROTOCOL.md) is an unapproved proposal with an inert transport rehearsal only.

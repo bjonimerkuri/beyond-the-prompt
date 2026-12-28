@@ -200,3 +200,7 @@ The original project code and documentation are MIT licensed under Copyright © 
 ## v0.2.0 integration candidate
 
 The approved offline A–G scope is recorded in [the local implementation log](IMPLEMENTATION_TRACKER.md). The running system uses the existing single asyncio worker and SQLite rather than requiring additional services. New deterministic runs fix the desk input edition because rotating inputs confounds repetition. Legacy provider schedules remain unchanged. The regression CLI requires independent pinned hashes and rejects same-run comparisons. Optional live judging and new providers are deferred. See the [reproduction and migration guide](docs/OFFLINE_V0.2.0.md).
+
+### Final offline refinements
+
+The original catalog remains the default. Museum v2 adds a second 60-question release for matched permission, document and instruction-boundary checks. See the [operator sheet](docs/MUSEUM_V2_REVIEW.md) and [measured results](docs/MUSEUM_V2_RESULTS.md). A terminal plan error now stops queued siblings. The separate tool authorization pilot remains a proposal pending explicit approval.

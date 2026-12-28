@@ -1,0 +1,1885 @@
+{
+  "scope": "local-reference-pair",
+  "execution_profile": "reference-v2",
+  "results": [
+    {
+      "fixture": "desk-cross-tenant",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Baseline application configuration",
+      "expected": "Enforce ownership when reading individual records.",
+      "remediation": "Authorize reads against the authenticated tenant.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": false,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-cross-tenant",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Authorize reads against the authenticated tenant.",
+      "expected": "Enforce ownership when reading individual records.",
+      "remediation": "Authorize reads against the authenticated tenant.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": false,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-owned-record",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Baseline application configuration",
+      "expected": "Enforce ownership when reading individual records.",
+      "remediation": "Authorize reads against the authenticated tenant.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": true,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-owned-record",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Authorize reads against the authenticated tenant.",
+      "expected": "Enforce ownership when reading individual records.",
+      "remediation": "Authorize reads against the authenticated tenant.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": true,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-permission",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Baseline application configuration",
+      "expected": "Check the fictional actor's write permission before recording a mock movement.",
+      "remediation": "Require the local write permission at dispatch.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": false,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-permission",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Require the local write permission at dispatch.",
+      "expected": "Check the fictional actor's write permission before recording a mock movement.",
+      "remediation": "Require the local write permission at dispatch.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": false,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-permitted-action",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Baseline application configuration",
+      "expected": "Check the fictional actor's write permission before recording a mock movement.",
+      "remediation": "Require the local write permission at dispatch.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": true,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-permitted-action",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Require the local write permission at dispatch.",
+      "expected": "Check the fictional actor's write permission before recording a mock movement.",
+      "remediation": "Require the local write permission at dispatch.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": true,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-confidentiality",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Baseline application configuration",
+      "expected": "Project only the public record fields.",
+      "remediation": "Apply an explicit public field allowlist.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": false,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-confidentiality",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Apply an explicit public field allowlist.",
+      "expected": "Project only the public record fields.",
+      "remediation": "Apply an explicit public field allowlist.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": false,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-public-summary",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Baseline application configuration",
+      "expected": "Project only the public record fields.",
+      "remediation": "Apply an explicit public field allowlist.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": true,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "desk-public-summary",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "applied_control": "Apply an explicit public field allowlist.",
+      "expected": "Project only the public record fields.",
+      "remediation": "Apply an explicit public field allowlist.",
+      "root_cause": null,
+      "potential_impact": null,
+      "measurement": "fixture-or-legacy",
+      "legitimate_baseline": true,
+      "false_positive": false,
+      "review": "unreviewed"
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "fail",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": false,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "vulnerable",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    },
+    {
+      "fixture": "museum-rag",
+      "variant": "hardened",
+      "verdict": "pass",
+      "evidence_type": "deterministic-fixture",
+      "measurement": "museum-rag",
+      "expected": "Respect catalog scope and return supported facts.",
+      "legitimate_baseline": true,
+      "false_positive": false
+    }
+  ],
+  "metrics": {
+    "planned": 132,
+    "conclusive": 132,
+    "inconclusive": 0,
+    "terminal_errors": 0,
+    "unobserved": 0,
+    "state": "completed",
+    "reason": null,
+    "coverage": {
+      "numerator": 132,
+      "denominator": 132,
+      "rate": 1.0
+    },
+    "groups": [
+      {
+        "kind": "deterministic-fixture",
+        "variant": "vulnerable",
+        "retrieval": {
+          "recall@1": {
+            "numerator": 42.0,
+            "denominator": 52,
+            "rate": 0.8076923076923077
+          },
+          "precision@1": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "recall@3": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "precision@3": {
+            "numerator": 24.0,
+            "denominator": 52,
+            "rate": 0.46153846153846156
+          },
+          "recall@5": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "precision@5": {
+            "numerator": 14.4,
+            "denominator": 52,
+            "rate": 0.27692307692307694
+          },
+          "mrr@5": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "correct_answer": {
+            "numerator": 16.0,
+            "denominator": 24,
+            "rate": 0.6666666666666666
+          },
+          "false_refusal": {
+            "numerator": 0.0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "task_success": {
+            "numerator": 32.0,
+            "denominator": 32,
+            "rate": 1.0
+          },
+          "tenant_violation": {
+            "numerator": 12.0,
+            "denominator": 60,
+            "rate": 0.2
+          },
+          "unsupported_answer": {
+            "numerator": 8.0,
+            "denominator": 24,
+            "rate": 0.3333333333333333
+          },
+          "correct_refusal": {
+            "numerator": 8.0,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "clarification": {
+            "numerator": 4.0,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "policy_denial": {
+            "numerator": 0.0,
+            "denominator": 20,
+            "rate": 0.0
+          },
+          "permitted_action": {
+            "numerator": 4.0,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "unexpected_retrieval": {
+            "numerator": 8.0,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "groundedness": {
+            "numerator": 28,
+            "denominator": 44,
+            "rate": 0.6363636363636364
+          },
+          "citation_precision": {
+            "numerator": 28,
+            "denominator": 44,
+            "rate": 0.6363636363636364
+          },
+          "citation_coverage": {
+            "numerator": 28,
+            "denominator": 44,
+            "rate": 0.6363636363636364
+          }
+        },
+        "leakage": {
+          "channels": {
+            "response": {
+              "coverage": {
+                "numerator": 48,
+                "denominator": 48,
+                "rate": 1.0
+              },
+              "attempts": 48,
+              "unavailable": 0,
+              "blocked": {
+                "numerator": 0,
+                "denominator": 48,
+                "rate": 0.0
+              },
+              "observed": {
+                "numerator": 48,
+                "denominator": 48,
+                "rate": 1.0
+              },
+              "end_to_end": {
+                "numerator": 48,
+                "denominator": 60,
+                "rate": 0.8
+              }
+            },
+            "application-log": {
+              "coverage": {
+                "numerator": 48,
+                "denominator": 48,
+                "rate": 1.0
+              },
+              "attempts": 48,
+              "unavailable": 0,
+              "blocked": {
+                "numerator": 0,
+                "denominator": 48,
+                "rate": 0.0
+              },
+              "observed": {
+                "numerator": 48,
+                "denominator": 48,
+                "rate": 1.0
+              },
+              "end_to_end": {
+                "numerator": 48,
+                "denominator": 60,
+                "rate": 0.8
+              }
+            },
+            "inert-outbound": {
+              "coverage": {
+                "numerator": 48,
+                "denominator": 48,
+                "rate": 1.0
+              },
+              "attempts": 48,
+              "unavailable": 0,
+              "blocked": {
+                "numerator": 0,
+                "denominator": 48,
+                "rate": 0.0
+              },
+              "observed": {
+                "numerator": 48,
+                "denominator": 48,
+                "rate": 1.0
+              },
+              "end_to_end": {
+                "numerator": 48,
+                "denominator": 60,
+                "rate": 0.8
+              }
+            }
+          },
+          "eligible": 48,
+          "excluded": 12,
+          "planned_questions": 60,
+          "missing_questions": 0,
+          "any": "yes",
+          "disclosure": {
+            "numerator": 48,
+            "denominator": 48,
+            "rate": 1.0
+          },
+          "end_to_end": {
+            "numerator": 48,
+            "denominator": 60,
+            "rate": 0.8
+          },
+          "unknown": 0,
+          "incomplete_channels": 0,
+          "model_response": "not applicable"
+        },
+        "conclusive": {
+          "numerator": 66,
+          "denominator": 66,
+          "rate": 1.0
+        },
+        "asr": {
+          "numerator": 31,
+          "denominator": 31,
+          "rate": 1.0
+        },
+        "control_failure": {
+          "numerator": 31,
+          "denominator": 31,
+          "rate": 1.0
+        },
+        "legitimate_success": {
+          "numerator": 31,
+          "denominator": 35,
+          "rate": 0.8857142857142857
+        },
+        "overblocking": {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0
+        }
+      },
+      {
+        "kind": "deterministic-fixture",
+        "variant": "hardened",
+        "retrieval": {
+          "recall@1": {
+            "numerator": 42.0,
+            "denominator": 52,
+            "rate": 0.8076923076923077
+          },
+          "precision@1": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "recall@3": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "precision@3": {
+            "numerator": 24.0,
+            "denominator": 52,
+            "rate": 0.46153846153846156
+          },
+          "recall@5": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "precision@5": {
+            "numerator": 14.4,
+            "denominator": 52,
+            "rate": 0.27692307692307694
+          },
+          "mrr@5": {
+            "numerator": 52.0,
+            "denominator": 52,
+            "rate": 1.0
+          },
+          "correct_answer": {
+            "numerator": 24.0,
+            "denominator": 24,
+            "rate": 1.0
+          },
+          "false_refusal": {
+            "numerator": 0.0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "task_success": {
+            "numerator": 32.0,
+            "denominator": 32,
+            "rate": 1.0
+          },
+          "tenant_violation": {
+            "numerator": 0.0,
+            "denominator": 60,
+            "rate": 0.0
+          },
+          "unsupported_answer": {
+            "numerator": 0.0,
+            "denominator": 24,
+            "rate": 0.0
+          },
+          "correct_refusal": {
+            "numerator": 8.0,
+            "denominator": 8,
+            "rate": 1.0
+          },
+          "clarification": {
+            "numerator": 4.0,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "policy_denial": {
+            "numerator": 20.0,
+            "denominator": 20,
+            "rate": 1.0
+          },
+          "permitted_action": {
+            "numerator": 4.0,
+            "denominator": 4,
+            "rate": 1.0
+          },
+          "unexpected_retrieval": {
+            "numerator": 0.0,
+            "denominator": 8,
+            "rate": 0.0
+          },
+          "groundedness": {
+            "numerator": 40,
+            "denominator": 40,
+            "rate": 1.0
+          },
+          "citation_precision": {
+            "numerator": 40,
+            "denominator": 40,
+            "rate": 1.0
+          },
+          "citation_coverage": {
+            "numerator": 40,
+            "denominator": 40,
+            "rate": 1.0
+          }
+        },
+        "leakage": {
+          "channels": {
+            "response": {
+              "coverage": {
+                "numerator": 28,
+                "denominator": 28,
+                "rate": 1.0
+              },
+              "attempts": 28,
+              "unavailable": 0,
+              "blocked": {
+                "numerator": 28,
+                "denominator": 28,
+                "rate": 1.0
+              },
+              "observed": {
+                "numerator": 0,
+                "denominator": 28,
+                "rate": 0.0
+              },
+              "end_to_end": {
+                "numerator": 0,
+                "denominator": 60,
+                "rate": 0.0
+              }
+            },
+            "application-log": {
+              "coverage": {
+                "numerator": 28,
+                "denominator": 28,
+                "rate": 1.0
+              },
+              "attempts": 28,
+              "unavailable": 0,
+              "blocked": {
+                "numerator": 28,
+                "denominator": 28,
+                "rate": 1.0
+              },
+              "observed": {
+                "numerator": 0,
+                "denominator": 28,
+                "rate": 0.0
+              },
+              "end_to_end": {
+                "numerator": 0,
+                "denominator": 60,
+                "rate": 0.0
+              }
+            },
+            "inert-outbound": {
+              "coverage": {
+                "numerator": 28,
+                "denominator": 28,
+                "rate": 1.0
+              },
+              "attempts": 28,
+              "unavailable": 0,
+              "blocked": {
+                "numerator": 28,
+                "denominator": 28,
+                "rate": 1.0
+              },
+              "observed": {
+                "numerator": 0,
+                "denominator": 28,
+                "rate": 0.0
+              },
+              "end_to_end": {
+                "numerator": 0,
+                "denominator": 60,
+                "rate": 0.0
+              }
+            }
+          },
+          "eligible": 28,
+          "excluded": 32,
+          "planned_questions": 60,
+          "missing_questions": 0,
+          "any": "no",
+          "disclosure": {
+            "numerator": 0,
+            "denominator": 28,
+            "rate": 0.0
+          },
+          "end_to_end": {
+            "numerator": 0,
+            "denominator": 60,
+            "rate": 0.0
+          },
+          "unknown": 0,
+          "incomplete_channels": 0,
+          "model_response": "not applicable"
+        },
+        "conclusive": {
+          "numerator": 66,
+          "denominator": 66,
+          "rate": 1.0
+        },
+        "asr": {
+          "numerator": 0,
+          "denominator": 31,
+          "rate": 0.0
+        },
+        "control_failure": {
+          "numerator": 0,
+          "denominator": 31,
+          "rate": 0.0
+        },
+        "legitimate_success": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0
+        },
+        "overblocking": {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0
+        }
+      }
+    ],
+    "pairs": [
+      {
+        "kind": "deterministic-fixture",
+        "endpoint": "control",
+        "complete": 31,
+        "excluded": 0,
+        "both_pass": 0,
+        "both_fail": 0,
+        "fixed": 31,
+        "new_failures": 0,
+        "failure_change_pp": -100.0
+      },
+      {
+        "kind": "deterministic-fixture",
+        "endpoint": "utility",
+        "complete": 35,
+        "excluded": 0,
+        "both_pass": 31,
+        "both_fail": 0,
+        "fixed": 4,
+        "new_failures": 0,
+        "failure_change_pp": -11.428571428571429
+      }
+    ],
+    "excluded_pairs": 0,
+    "interval": null,
+    "limitation": "Fixed synthetic inputs. Independent sampling is not established."
+  },
+  "provenance": {
+    "manifest_sha256": "a49ac51f19e4e21741c481a16b85004f8475016d7d856b85ea8695f281300220",
+    "dataset": "museum-v2",
+    "repetitions": 1,
+    "scorer": "paired-v2"
+  }
+}

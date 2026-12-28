@@ -10,6 +10,8 @@ PYTHONPATH=.deps:. python3 scripts/offline-demo.py
 
 This command explicitly authorizes only two fixed first-party synthetic fixture runs in a disposable directory. It disables inference and requests no token. It executes the API, worker, database, scorer and gate. It prints a temporary output directory and canonical digests. The directory contains a sanitized report.html and report.json, baseline.json, candidate.json, policy.json and gate.json. Store private comparison bundles outside version control. A successful gate on identical runs verifies reproducibility of the chosen synthetic controls. It does not establish production security.
 
+Use `PYTHONPATH=.deps:. python3 scripts/offline-demo.py --dataset museum-v2` to run the same reference cases with the second catalog. The default remains v1. Choose Regression Check and then Offline dataset → Museum v2 for its browser equivalent. Switching datasets resets authorization. Historical runs retain their original manifests. Replaying a different runner requires the matching source revision. Cross-version gates are indeterminate.
+
 ## Browser walkthrough
 
 After following the README local startup instructions with a new BTP_DATA directory, open Experiment Builder. Quick Smoke selects two cases. Standard Evaluation selects six. Full Offline Evaluation pairs 26 built-ins and 60 museum questions. Regression Check selects six controls and utility cases plus the museum dataset. All presets reset approval. Use the server-provided count before approving. Offline fixture and mock runs support up to 50 repetitions with a hard cap of 2,000 observations. A full paired evaluation can run at most 11 repetitions. Museum questions require fixture mode. Gateway repetition, scope and quota limits remain unchanged.

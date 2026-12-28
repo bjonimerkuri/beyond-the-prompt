@@ -2,6 +2,8 @@
 
 Reproduce an approved offline experiment, evaluate 60 fictional catalog questions and compare a matched candidate with a frozen deterministic baseline. The dashboard shows conditional rates, observation coverage, paired control changes and measured synthetic disclosures. Public charts and JSON use the same summaries.
 
+Museum v1 remains the default. [Museum v2](docs/MUSEUM_V2_REVIEW.md) adds matched permissions, tenant-swapped reads, multi-document answers and inert instruction conflicts. Both releases are offline only. A failed or cancelled benchmark job now stops outstanding siblings in the same plan. The proposed repeated model pilot was rehearsed with synthetic transport only.
+
 Requires SQLite schema 5. [Back up before migration](docs/OFFLINE_V0.2.0.md). The question labels await human review. The release does not include a new real-model benchmark or judge validation. No authorization for publication has been granted.
 
 # v0.1.0
