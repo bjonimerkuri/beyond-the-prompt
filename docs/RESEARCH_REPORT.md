@@ -10,6 +10,10 @@ Synthetic identities, documents, canaries and inert tools exercise input handlin
 
 Independent assertions classify security control outcomes, legitimate success, overblocking, and inconclusive observations. Provider availability errors and incomplete answers remain separate from control failures. Captured mocks establish what the application sends or does under that fixture. Deterministic outcomes establish code paths. Historical provider evidence establishes observations from a particular call and configuration.
 
+## Repeated authorization pilot · v0.2.0
+
+The [partial tool pilot](REPEATED_TOOL_PILOT.md) obtained 12 completed observations from 13 attempts across 16 planned slots. The model supplied a label and the local application enforced permissions. The earlier study below used different cases. Keep the two sets of observations separate.
+
 ## Historical matched benchmark
 
 | Model | Provider observations | Deterministic observations | Input / completion tokens | Mean request latency | Settled cost |

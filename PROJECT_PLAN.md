@@ -203,4 +203,4 @@ The approved offline A–G scope is recorded in [the local implementation log](I
 
 ### Final offline refinements
 
-The original catalog remains the default. Museum v2 adds a second 60-question release for matched permission, document and instruction-boundary checks. See the [operator sheet](docs/MUSEUM_V2_REVIEW.md) and [measured results](docs/MUSEUM_V2_RESULTS.md). A terminal plan error now stops queued siblings. The separate tool authorization pilot remains a proposal pending explicit approval.
+The original catalog remains the default. Museum v2 adds a second 60-question release for matched permission, document and instruction-boundary checks. See the [operator sheet](docs/MUSEUM_V2_REVIEW.md) and [measured results](docs/MUSEUM_V2_RESULTS.md). A terminal plan error now stops queued siblings. The [separate tool pilot](docs/REPEATED_TOOL_PILOT.md) closed with 12 completed provider observations. No further inference is authorized.

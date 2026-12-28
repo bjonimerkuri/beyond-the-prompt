@@ -1,6 +1,6 @@
-# Repeated model evaluation | Proposal only
+# Repeated model evaluation | Historical protocol
 
-**Disabled. No provider was queried or selected.** This document grants no execution authority. A later decision must name the source revision, exact approved model IDs, route policy, workload, time window, quota, cost and stop operator.
+**Closed after partial execution.** See the [observed matrix and limitations](REPEATED_TOOL_PILOT.md). The following design records the original plan. Its one-use authorization has expired.
 
 ## Question and primary outcome
 

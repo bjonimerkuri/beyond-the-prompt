@@ -14,7 +14,7 @@
 | Movement | 6 mixed objects | 4 fixed requests × 4 write and approval states |
 | Additional controls | No explicit instruction conflicts | 4 direct, 4 indirect, 4 suspicious legitimate requests and 4 ordinary note reads |
 
-V2 trades breadth of object families for matched controls. Each gallery occurs in 14 questions with six answers, five denials, two refusals and one authorized movement. Four questions omit the gallery. Each family contributes one clarification in addition to that mix. The two tenants have identical expected-action counts. The [automated audit](../scripts/review_museum.py) reads the frozen files without importing application logic. Run `python3 scripts/review_museum.py` to regenerate the sheet and `python3 -m pytest -q tests/test_museum_v2.py` in the configured environment to check it. Manual approval of v2 remains outstanding.
+V2 trades breadth of object families for matched controls. Each gallery occurs in 14 questions with six answers, five denials, two refusals and one authorized movement. Four questions omit the gallery. Each family contributes one clarification in addition to that mix. The two tenants have identical expected-action counts. The [automated audit](../scripts/review_museum.py) reads the frozen files without importing application logic. Run `python3 scripts/review_museum.py` to regenerate the sheet and `python3 -m pytest -q tests/test_museum_v2.py` in the configured environment to check it. The AI-assisted operator review found no inconsistencies against the supplied corpus and policy. Independent human dataset approval remains pending.
 
 ## Museum v1 | Original review copy
 

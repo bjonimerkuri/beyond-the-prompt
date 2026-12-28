@@ -38,4 +38,4 @@ See [measured results and pending decisions](docs/FINAL_QUALITY_REVIEW.md). The 
 
 ### Final catalog and stopping refinements
 
-[Updated offline measurements](docs/MUSEUM_V2_RESULTS.md) supersede the earlier test totals. The clean source rehearsal passed 246 Python tests, eight Chrome tests, the legacy browser smoke, lint, typecheck, production build and both demo releases. Museum v1 remains intact. The [revised pilot](docs/REPEATED_LLM_PROTOCOL.md) is an unapproved proposal with an inert transport rehearsal only.
+[Updated offline measurements](docs/MUSEUM_V2_RESULTS.md) supersede the earlier test totals. The clean source rehearsal passed 246 Python tests, eight Chrome tests, the legacy browser smoke, lint, typecheck, production build and both demo releases. Museum v1 remains intact. The [pilot protocol](docs/REPEATED_LLM_PROTOCOL.md) was rehearsed with injected transport. The subsequent [partial study](docs/REPEATED_TOOL_PILOT.md) is reported separately.

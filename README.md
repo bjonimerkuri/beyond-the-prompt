@@ -4,7 +4,15 @@ Beyond the Prompt is a local AI application security research lab. It helps engi
 
 ![Dashboard overview from a fresh synthetic Chrome session](docs/screenshots/overview.png)
 
-## v0.2.0 offline candidate
+## v0.2.0 · Evaluation reliability
+
+[Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+
+Community feedback led to four practical changes. You can replay a fixed workload with fresh approval, inspect retrieval separately from authorization, trace synthetic disclosures across three application boundaries and check remediation against a frozen baseline.
+
+The [repeated tool pilot](docs/REPEATED_TOOL_PILOT.md) tested application permissions with two model families. Twelve of 16 planned observations completed. A transport failure stopped the second repetition for NVIDIA. The [full matrix](docs/REPEATED_TOOL_PILOT.md#all-16-planned-inference-slots) includes every missing slot.
+
+The two 60-question Museum releases run offline. Independent human dataset approval remains pending. Start with v1 for continuity or choose v2 for matched permission states, multi-document answers and untrusted annotations.
 
 [Reproduce the evaluation](docs/OFFLINE_V0.2.0.md) · [Measured report](docs/examples/refined/museum-v2.json) · [Community feedback](docs/COMMUNITY_FEEDBACK_V0.2.0.md) · [Release review](docs/MUSEUM_V2_RESULTS.md)
 
@@ -20,7 +28,7 @@ In the repository root, install dependencies and start the API:
 
 ```bash
 python3 -m pip install --target .deps -r requirements-dev.txt
-BTP_OPENROUTER_ENABLED=0 BTP_OPENROUTER_LOCAL_LIVE=0 PYTHONPATH=.deps:. \
+BTP_OPENROUTER_ENABLED=0 BTP_OPENROUTER_LOCAL_LIVE=0 BTP_OPENROUTER_STOP=1 PYTHONPATH=.deps:. \
   python3 -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000 \
   --no-access-log --no-proxy-headers
 ```
@@ -64,7 +72,7 @@ The [consolidated report](docs/RESEARCH_REPORT.md) summarizes observed behavior,
 
 ## Verify
 
-From the repository root, after installing dependencies:
+Stop the development servers before verification. From the repository root, after installing dependencies, run the following offline checks.
 
 ```bash
 PYTHONPATH=.deps:. python3 -m pytest -q -W error
@@ -81,7 +89,7 @@ npm run build
 npm run test:e2e
 ```
 
-See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [third-party notices](docs/THIRD_PARTY_NOTICES.md), and [release verification](docs/RELEASE_VERIFICATION.md).
+See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [third-party notices](docs/THIRD_PARTY_NOTICES.md), and [offline verification](docs/MUSEUM_V2_RESULTS.md).
 
 ## License
 

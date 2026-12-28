@@ -1,11 +1,10 @@
-# Publication checklist
+# v0.2.0 publication checklist
 
-- [x] Prepare a source-only local repository with a README, installation instructions, offline demonstration, reproducibility notes, CI configuration and planned release notes.
-- [x] Review source and screenshot provenance and include applicable notices for the adapted shadcn/ui button and Lucide icons.
-- [x] Keep the five scoped portfolio pages and historical aggregate benchmark separate from private target evidence and remediation details.
-- [x] Apply the approved MIT license for original material, copyright © 2026 Bjoni Merkuri.
-- [ ] Review the final public contents and confirm the GitHub owner and public commit identity before pushing.
-- [ ] Decide on private maintainer communications separately and keep undisclosed target findings out of public assets and recordings.
-- [ ] Authorize GitHub creation, push, private vulnerability reporting and release publication. Verify GitHub CI after first push.
+- Keep the implementation and both datasets frozen at d41f848. Only documentation and sanitized research evidence may follow that baseline.
+- Compare the entire candidate with v0.1.0, including historical screenshots, source notices, generated examples and every commit that would be pushed.
+- Verify a clean archive installation, both offline demos, the CLI gates and the local verification workflow. Preserve a source checksum outside the archive.
+- Obtain explicit operator confirmation of dataset approval. The AI-assisted review is separate from independent human validation.
+- Obtain explicit approval of the exact publication commit, public push, remote CI, release notes and source archive.
+- Reconfirm the remote base and the absence of a conflicting tag. Publish only the reviewed commit. Verify CI and the downloaded archive checksum before announcing a release.
 
-See the [source notices](THIRD_PARTY_NOTICES.md), [verification](RELEASE_VERIFICATION.md) and [demonstration](DEMONSTRATION.md).
+Private disclosure decisions and communications are separate from this release. Do not include case dossiers, target patches, notification drafts or raw pilot evidence.

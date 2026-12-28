@@ -78,4 +78,4 @@ The clean workspace used a tracked archive of 901ba44, an empty evidence store, 
 
 [Desktop](screenshots/museum-v2-1440.png) · [Tablet](screenshots/museum-v2-820.png) · [Mobile](screenshots/museum-v2-390.png)
 
-Independent human validation of v2 and publication authorization remain outstanding. No live model behavior was measured.
+Independent human validation of v2 and publication authorization remain outstanding. This offline rehearsal measured no live behavior. A separate [tool pilot](REPEATED_TOOL_PILOT.md) later obtained partial results.

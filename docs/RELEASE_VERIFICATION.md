@@ -1,4 +1,6 @@
-# Release verification
+# v0.1.0 release verification
+
+For v0.2.0 see the [offline measurements](MUSEUM_V2_RESULTS.md) and [separate partial tool study](REPEATED_TOOL_PILOT.md).
 
 Verified on December 3, 2026 using Linux, Python 3.12, Node 22.23.2 and Chrome 158. The clean source tree was installed in a disposable directory with separately installed dependencies, fresh SQLite evidence, a clean browser profile and loopback web servers. For browser and backend verification the process environment contained no provider configuration. This was a clean application environment on the local host. The third-party Docker isolation profile was unchanged.
 

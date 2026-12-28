@@ -90,5 +90,5 @@ Chrome displayed the same outcome and reason codes as the CLI in all five compar
 
 - Complete independent human inspection of the [60-item sheet](MUSEUM_ITEM_REVIEW.md) before treating labels as validated. Direction words predict outcomes, object families repeat and shared catalog facts constrain the oracle. Preserve this version for replay. An independently authored holdout would be needed for generalization claims.
 - Treat the three sinks as separately measured synthetic boundaries. They do not establish anything about production logging or external tools. Recreate baselines under the revised metrics before accepting a comparison.
-- The [repeated model protocol](REPEATED_LLM_PROTOCOL.md) is a separate proposal for up to 16 zero-cost provider attempts. It remains unapproved and unexecuted. No current model availability or real model performance is implied.
+- The [repeated model protocol](REPEATED_LLM_PROTOCOL.md) is a separate proposal for up to 16 zero-cost provider attempts. It was unexecuted at this checkpoint. See the [subsequent partial results](REPEATED_TOOL_PILOT.md). No current model availability or real model performance is implied.
 - The local development branch awaits operator review and explicit publication authorization. The v0.1.0 release and private workspace are outside this rehearsal. No remote updates were made.
