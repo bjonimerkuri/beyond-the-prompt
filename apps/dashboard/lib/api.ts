@@ -55,7 +55,7 @@ export type PublicEvidence = {
   execution_profile: string; results: {fixture: string; variant: string; verdict: string; evidence_type: string;
     expected?: string; remediation?: string; root_cause?: string | null; potential_impact?: string | null}[];
 };
-export type Benchmark = { runs: {id: string; model: {model?: string} | null; summary: Summary[]; metrics?:Metrics}[] };
+export type Benchmark = { runs: {id: string; dataset?: string|null; model: {model?: string} | null; summary: Summary[]; metrics?:Metrics}[] };
 
 async function request(path: string, body?: unknown, operator?: string) {
   const headers: Record<string, string> = { "X-BTP-Local": "1" };

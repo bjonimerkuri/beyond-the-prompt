@@ -548,6 +548,7 @@ def collect_benchmark(selection):
         "runs": [{
             "id": run["id"], "snapshot_sha256": run["snapshot_sha256"],
             "model": run["snapshot"].get("model_config"), "summary": run["summary"],
+            "dataset": run["snapshot"].get("dataset"),
             "usage": run["usage"], "metrics": run["metrics"],
         } for run in runs],
     }

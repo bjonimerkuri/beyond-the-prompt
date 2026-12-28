@@ -104,3 +104,19 @@ def test_versioned_gates_exports_and_replay(client):
         assert client.post("/api/regression",json={"baseline":baseline,"candidate":runs[-1]}).json()["code"] == code
     with connection() as db:
         assert dict(db.execute("SELECT name,digest FROM dataset_releases")) == {"museum-v1":V1,"museum-v2":V2}
+    assert client.post("/api/benchmarks",json={"runs":runs[:2]}).status_code == 409
+    paired = client.post("/api/benchmarks",json={"runs":runs[1:]}).json()["runs"]
+    assert all(row["dataset"] == "museum-v2" and "snapshot" not in row for row in paired)
+
+
+def test_feature_only_action_ceilings():
+    # In-sample majority lookup per group is the exact ceiling for this feature.
+    for bundle, expected in [(rag.BUNDLE,[54,24,24,60,54]), (rag.V2,[28,24,24,48,40])]:
+        tables = [defaultdict(Counter) for _ in expected]
+        for q in bundle["questions"]:
+            label = bundle["labels"][q["id"]]
+            gallery = tuple(re.findall(r"\b(north|south|east|west)\b", q["text"].lower()))
+            features = (gallery, label["family"], q["tenant"], q["text"], (gallery,label["family"]))
+            for table, key in zip(tables,features):
+                table[key][label["expected"]] += 1
+        assert [sum(max(counts.values()) for counts in t.values()) for t in tables] == expected

@@ -400,7 +400,7 @@ export function Comparison({runs,action}: {runs:RunRow[];action:Action}) {
     {gate && <p role="status">Regression gate · {gate}</p>}</Panel>
     {result && <div className="benchmark-grid">{result.runs.map(run =>
       <Panel key={run.id} title={run.model?.model ?? "Deterministic fixture"} detail={run.id}>
-        <SummaryTable summary={run.summary}/>{run.metrics && <Reliability data={run.metrics} dataset={run.snapshot.dataset}/>}
+        <SummaryTable summary={run.summary}/>{run.metrics && <Reliability data={run.metrics} dataset={run.dataset}/>}
       </Panel>)}</div>}</>;
 }
 
