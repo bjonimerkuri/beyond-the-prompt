@@ -12,9 +12,9 @@ from services.api.main import app
 from services.worker import planning, regression
 
 
-def demo(client, output):
+def demo(client, output, dataset="museum-v1"):
     cases = client.get("/api/presets").json()["Regression Check"]
-    draft = {"seed":"museum-review", "cases":[{"id":"builtin-"+v,"version":1} for v in cases], "dataset":"museum-v1"}
+    draft = {"seed":"museum-review", "cases":[{"id":"builtin-"+v,"version":1} for v in cases], "dataset":dataset}
     plan = client.post("/api/preview", json=draft).raise_for_status().json()
     assert plan["provider_requests"] == 0
     ids = []
@@ -43,8 +43,12 @@ def demo(client, output):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", choices=("museum-v1","museum-v2"), default="museum-v1")
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory() as path:
         os.environ["BTP_DATA"] = path
         with TestClient(app, base_url="http://localhost", headers={"X-BTP-Local":"1"},
                         client=("127.0.0.1",1234)) as client:
-            raise SystemExit(demo(client, Path(tempfile.mkdtemp(prefix="btp-demo-"))))
+            raise SystemExit(demo(client, Path(tempfile.mkdtemp(prefix="btp-demo-")), options.dataset))

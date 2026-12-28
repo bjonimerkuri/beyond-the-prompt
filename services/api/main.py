@@ -98,7 +98,7 @@ class CaseRef(Input):
 
 
 class RunRequest(Input):
-    dataset: Literal["museum-v1"] | None = None
+    dataset: Literal["museum-v1", "museum-v2"] | None = None
     authorized_scope: Literal["local-reference-pair"]
     approved: Literal[True]
     cases: list[CaseRef] = Field(min_length=1, max_length=100)
@@ -624,6 +624,9 @@ def public_projection(run):
     profile = run["snapshot"]["profile"]
     if profile not in {"reference-v1", "reference-v2"}:
         raise HTTPException(409, "Unrecognized execution profile")
+    dataset = run["snapshot"].get("dataset")
+    if dataset not in (None, "museum-v1", "museum-v2"):
+        raise HTTPException(409, "Unknown dataset")
     output = {"scope": SCOPE, "execution_profile": profile, "results": records}
     if run.get("metrics"):
         if type(run["snapshot"].get("repetitions")) is not int:
@@ -632,7 +635,7 @@ def public_projection(run):
         if not isinstance(identifier, str) or len(identifier) != 64 or set(identifier) - set("0123456789abcdef"):
             raise HTTPException(409, "Invalid provenance")
         output.update(metrics=run["metrics"], provenance={"manifest_sha256":identifier,
-                      "dataset":"museum-v1" if run["snapshot"].get("dataset") else "reference",
+                      "dataset":dataset or "reference",
                       "repetitions":run["snapshot"]["repetitions"], "scorer":run["scorer"]})
     return output
 
@@ -719,7 +722,7 @@ async def create_research_finding(request: Request):
 def disclosure_draft(identifier: int):
     return file_export(research.disclosure(identifier), "json", "disclosure-draft")
 class Draft(Input):
-    dataset: Literal["museum-v1"] | None = None
+    dataset: Literal["museum-v1", "museum-v2"] | None = None
     cases: list[CaseRef] = Field(min_length=1, max_length=100)
     mode: Literal["fixture", "mock"] = "fixture"
     seed: str = Field(pattern=r"^[a-z0-9-]{1,64}$")
@@ -728,6 +731,8 @@ class Draft(Input):
 
 
 def preview(draft):
+    if draft.dataset and draft.mode != "fixture":
+        raise HTTPException(422, "Museum datasets require fixture mode")
     data = RunRequest(**draft.model_dump(), authorized_scope=SCOPE, approved=True)
     return jobs.enqueue(data, resolve_cases(data.cases), preview=True)
 

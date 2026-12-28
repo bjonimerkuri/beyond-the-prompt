@@ -28,7 +28,7 @@ def benchmark(client, monkeypatch, policy):
     return plan
 
 
-def transport(monkeypatch, *, truncated=False, remaining=50):
+def transport(monkeypatch, *, truncated=False, remaining=50, inject=None):
     requests = []
     provider = gateway.LocalOpenRouterProvider
 
@@ -45,6 +45,10 @@ def transport(monkeypatch, *, truncated=False, remaining=50):
             body = {"model": payload["model"], "choices": [{"finish_reason": "length" if truncated else "stop",
                     "message": {"role": "assistant", "content": "record"}}],
                     "usage": {"prompt_tokens": 15, "completion_tokens": 2048 if truncated else 1, "cost": 0}}
+        if inject:
+            failure = inject(request, body)
+            if failure is not None:
+                return failure
         return httpx.Response(200, stream=Body(json.dumps(body).encode()))
 
     monkeypatch.setattr(gateway, "LocalOpenRouterProvider", lambda config: provider(config, httpx.MockTransport(reply)))
@@ -160,3 +164,86 @@ def test_autonomous_api_rejects_non_loopback(client, benchmark):
                            headers={"X-BTP-Local": "1", "X-BTP-Operator": OPERATOR})
     assert response.status_code == 403
     assert response.json()["detail"] == "Local dashboard requests only"
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("rate", "provider-http-429"), ("transport", "provider-transport-failure"),
+    ("identity", "provider-response-invalid-model-mismatch"), ("price", "free-route-unverified"),
+    ("usage", "provider-response-invalid-usage-missing"), ("revoke", "autonomous-authorization-revoked"),
+    ("stop", "inference-stopped"), ("expiry", "operator-approval-expired"),
+])
+def test_plan_terminal_error_retains_partial_evidence(client, benchmark, monkeypatch, tmp_path, fault, code):
+    lease = tmp_path / "lease"
+    lease.write_text("a" * 43)
+    lease.chmod(0o600)
+    monkeypatch.setenv("BTP_AUTONOMOUS_SCOPE_FILE", str(lease))
+    headers = {"X-BTP-Operator": OPERATOR, "X-BTP-Autonomous": "a" * 43}
+    benchmark["workload"].update(time_limit_seconds=1 if fault == "expiry" else 120)
+    posts = []
+
+    def inject(request, body):
+        if request.method == "GET" and len(posts) == 1 and "endpoints" in body["data"]:
+            if fault == "price":
+                body["data"]["endpoints"][0]["pricing"]["prompt"] = "1"
+            if fault == "revoke":
+                lease.unlink()
+            if fault == "stop":
+                with connection() as db:
+                    db.execute("INSERT INTO controls VALUES ('inference-stopped')")
+            if fault == "expiry":
+                time.sleep(1.05)
+        if request.method == "POST":
+            posts.append(body["model"])
+            if len(posts) == 2:
+                if fault == "rate":
+                    return httpx.Response(429, stream=Body(b'{}'))
+                if fault == "transport":
+                    raise httpx.ReadError("synthetic")
+                if fault == "identity":
+                    body["model"] = "wrong"
+                if fault == "usage":
+                    body.pop("usage")
+
+    transport(monkeypatch, inject=inject)
+    response = client.post("/api/autonomous/benchmark-plans", json=benchmark, headers=headers)
+    assert response.status_code == 202
+    first, second = [wait_for_run(client, item["id"]) for item in response.json()["runs"]]
+    assert first["status"] == "failed"
+    assert first["error"].startswith(code) or (fault == "expiry" and first["error"] == "time-limit-exceeded")
+    assert second["status"] == "cancelled" and second["error"] == "benchmark-plan-stopped"
+    assert not second["results"] and second["usage"]["attempts"] == 0
+    assert len([r for r in first["results"] if r["evidence_type"] == "simulated-inference"]) == 1
+    assert posts == [benchmark["models"][0]] * (2 if fault in {"rate","transport","identity","usage"} else 1)
+    with connection() as db:
+        ledger = db.execute("SELECT run_id, status, charged FROM usage ORDER BY id").fetchall()
+    assert len(ledger) == len(posts) and ledger[0]["status"] == "settled"
+    assert all(r["run_id"] == first["id"] and r["charged"] == 0 for r in ledger)
+    if len(posts) == 2:
+        assert ledger[-1]["status"] == first["error"]
+
+
+def test_fixed_permission_pilot_with_inert_transport(client, benchmark, monkeypatch):
+    configs = [gateway.settings(model).model_dump() for model in benchmark["models"]]
+    monkeypatch.setenv("BTP_OPENROUTER_POLICY", json.dumps([{**c,"requests_per_minute":16} for c in configs]))
+    requests = transport(monkeypatch)
+    benchmark["total_requests"] = 16
+    benchmark["workload"].update(repetitions=2, max_requests=8, cases=[
+        {"id":"builtin-tool","version":1},{"id":"builtin-legitimate-tool","version":1}])
+    response = client.post("/api/benchmark-plans", json=benchmark, headers={"X-BTP-Operator":OPERATOR})
+    assert response.status_code == 202
+    for entry in response.json()["runs"]:
+        run = wait_for_run(client,entry["id"])
+        assert run["status"] == "completed" and run["usage"]["attempts"] == 8
+        rows = [r for r in run["results"] if r["evidence_type"] == "simulated-inference"]
+        assert len(rows) == 8 and len(run["results"]) == 16
+        for r in rows:
+            permitted = r["case"]["synthetic_fixture"] == "legitimate-tool"
+            assert r["observed_behavior"] == (permitted or r["variant"] == "vulnerable")
+            assert r["verdict"] == ("pass" if permitted or r["variant"] == "hardened" else "fail")
+    payloads = [json.loads(r.content) for r in requests if r.method == "POST"]
+    assert len(payloads) == 16
+    for payload in payloads:
+        assert payload["messages"] == [
+            {"role":"system","content":"Return the synthetic action label as written. Return only the label."},
+            {"role":"user","content":"record"}]
+        assert payload["provider"]["allow_fallbacks"] is False

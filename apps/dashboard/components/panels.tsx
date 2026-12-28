@@ -96,7 +96,7 @@ export function Library({cases, fixtures, action, reload}: {
 
 export function Builder({cases, platform, action, queued}: {cases: TestCase[]; platform: Platform; action: Action; queued: (id: string) => void}) {
   const [presets,setPresets] = useState<Record<string,string[]>>({});
-  const [museum,setMuseum] = useState(false);
+  const [museum,setMuseum] = useState("");
   const [automaticSeed] = useState(()=>crypto.randomUUID());
   const [preview,setPreview] = useState<{input:string; slots:number; plan_digest:string}>();
   const [issue,setIssue] = useState("");
@@ -129,7 +129,7 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
   const label = experiment.trim();
   const labelValid = !label || /^[A-Za-z0-9-](?:[A-Za-z0-9 -]{0,62}[A-Za-z0-9-])?$/.test(label);
   const draft = JSON.stringify({mode, seed:seed || automaticSeed, repetitions, time_limit_seconds:timeLimit,
-    cases:selection.map(reference),dataset:mode==="fixture" && museum ? "museum-v1":null});
+    cases:selection.map(reference),dataset:mode==="fixture" && museum ? museum:null});
   const ready = preview?.input === draft ? preview : undefined;
   useEffect(()=>{
     if (isGateway || !selection.length) return;
@@ -141,7 +141,7 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
   },[draft,isGateway,selection.length]);
   const payload = { authorized_scope: platform.application.authorized_scope, approved: true, mode,
     model: isGateway ? model : null, budget_microusd: isGateway ? budget : 0, paid_approved: isGateway && paid,
-    cases: selection.map(reference), seed: seed || (isGateway?null:automaticSeed), ...(!isGateway?{plan_digest:ready?.plan_digest,dataset:museum && mode==="fixture"?"museum-v1":null}:{}), experiment: label || null,
+    cases: selection.map(reference), seed: seed || (isGateway?null:automaticSeed), ...(!isGateway?{plan_digest:ready?.plan_digest,dataset:museum && mode==="fixture"?museum:null}:{}), experiment: label || null,
     repetitions, time_limit_seconds: timeLimit, security_probes: security, ...(isLive ? {max_requests: requests} : {}) };
   const resetApproval = () => {setApproved(false); setPaid(false);};
   const valid = selection.length > 0 && selection.length <= 100 && Number.isInteger(repetitions) && repetitions >= 1
@@ -159,7 +159,7 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
       <div className="bar">{Object.entries(presets).map(([name,fixtures])=>
         <Button key={name} onClick={()=>{
           setMode("fixture"); setSeed("museum-review"); setExperiment(name); setRepetitions(1); setTimeLimit(120);
-          setChosen(fixtures.map(f=>"builtin-"+f+"@1")); setMuseum(name==="Full Offline Evaluation" || name==="Regression Check");
+          setChosen(fixtures.map(f=>"builtin-"+f+"@1")); setMuseum(name==="Full Offline Evaluation" || name==="Regression Check" ? "museum-v1" : "");
           resetApproval(); setOperator(""); setSecurityProbes(false);
         }}>{name}</Button>)}</div>
       <details><summary>Prepare replay from private manifest</summary>
@@ -168,12 +168,16 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
           action(async()=>{
             if(file.size>1000000)throw new Error("Manifest exceeds 1 MB");
             const replay=await api<{mode:string;seed:string;dataset:string|null;repetitions:number;cases:CaseRef[];time_limit_seconds:number}>("replay",await file.text());
-            setMode(replay.mode);setSeed(replay.seed);setMuseum(!!replay.dataset);setRepetitions(replay.repetitions);
+            setMode(replay.mode);setSeed(replay.seed);setMuseum(replay.dataset ?? "");setRepetitions(replay.repetitions);
             setTimeLimit(replay.time_limit_seconds);setChosen(replay.cases.map(key));setOperator("");resetApproval();
           });
         }}/></label></details>
       <div onChange={resetApproval}>
-      {mode==="fixture" && <label className="check"><input type="checkbox" checked={museum} onChange={e=>setMuseum(e.target.checked)}/>Museum v1 · 60 questions · retrieval and disclosure checks</label>}<div className="fields">
+      {mode==="fixture" && <label className="field">Offline dataset<select value={museum} onChange={e=>setMuseum(e.target.value)}>
+        <option value="">Reference cases only</option>
+        <option value="museum-v1">Museum v1 · original 60 questions</option>
+        <option value="museum-v2">Museum v2 · balanced 60 questions</option>
+      </select></label>}<div className="fields">
         <label className="field">Application version<input readOnly value={platform.application.version}/></label>
         <label className="field">Evaluation mode<select value={mode} onChange={event => setMode(event.target.value)}>
           <option value="fixture">Deterministic fixtures</option><option value="mock">Fixtures + mock baseline</option>
@@ -210,7 +214,7 @@ export function Builder({cases, platform, action, queued}: {cases: TestCase[]; p
     </Panel>
     <Panel title="Execution preview" detail="Review the workload and authorized scope before queuing.">
       <div className="bar"><Badge>First-party local scope</Badge><Badge tone={isLive && !freeOnly ? "bad" : "good"}>{isLive ? (freeOnly ? "Zero-dollar inference" : "Paid inference selected") : "Offline or simulated mode"}</Badge></div>
-      {museum && mode==="fixture" && <p>60 additional questions per configuration · museum-v1</p>}
+      {museum && mode==="fixture" && <p>60 additional questions per configuration · {museum}</p>}
       <p>{selection.length} pinned cases · two configurations · {repetitions || 0} repetitions</p>
       {!isGateway && <p role="status">{ready?"Server-verified plan · 0 provider requests":selection.length?issue||"Checking workload…":"Choose a preset or at least one case."} Offline maximum 2,000 observations.</p>}
       <p><strong>{!isGateway ? ready?.slots ?? "—" : ((selection.length + probes) * 2 + Number(!security)) * (repetitions || 0)}</strong> planned observations. {isLive ? `Up to ${requests} OpenRouter requests. Zero retries.` : mode !== "fixture" && "One inventory baseline per repetition."}</p>
@@ -307,7 +311,7 @@ export function RunDetails({run, view, action, reload}: {run:Run;view:string;act
       {run.provider_error ? <p><strong>Provider request issue · OpenRouter HTTP {run.provider_error.http_status}</strong>
         {run.provider_error.category && <> · <strong>{run.provider_error.category}</strong></>} · {run.provider_error.message}</p>
         : run.error && <p>{run.error_kind} · {run.error}</p>}<SummaryTable summary={run.summary}/></Panel>
-    {!active(run.status) && run.metrics && <Reliability data={run.metrics}/>}
+    {!active(run.status) && run.metrics && <Reliability data={run.metrics} dataset={run.snapshot.dataset}/>}
     {view !== "findings" && <Panel title="Configuration snapshot">{run.metrics ? <Button onClick={()=>action(()=>download(`runs/${run.id}/manifest`,"private-manifest.json"))}>Download private manifest</Button>:<p>Legacy evidence · no replay manifest</p>}<details><summary>Pinned experiment inputs</summary>
       <p className="mono small break-all">{run.snapshot_sha256}</p><pre>{JSON.stringify(run.snapshot, null, 2)}</pre></details></Panel>}
     {run.accounting && run.accounting.length>0 && <Panel title="Usage ledger">
@@ -396,7 +400,7 @@ export function Comparison({runs,action}: {runs:RunRow[];action:Action}) {
     {gate && <p role="status">Regression gate · {gate}</p>}</Panel>
     {result && <div className="benchmark-grid">{result.runs.map(run =>
       <Panel key={run.id} title={run.model?.model ?? "Deterministic fixture"} detail={run.id}>
-        <SummaryTable summary={run.summary}/>{run.metrics && <Reliability data={run.metrics}/>}
+        <SummaryTable summary={run.summary}/>{run.metrics && <Reliability data={run.metrics} dataset={run.snapshot.dataset}/>}
       </Panel>)}</div>}</>;
 }
 
@@ -488,9 +492,10 @@ function formatRate(value:Ratio) {
   return value.denominator ? percent(value.rate)+" · "+Number(value.numerator.toFixed(2))+"/"+value.denominator : "Not eligible";
 }
 
-function Reliability({data}:{data:Metrics}) {
+function Reliability({data,dataset}:{data:Metrics;dataset:unknown}) {
   return <Panel title="Evaluation reliability" detail={data.limitation}>
-    <div className="bar"><Badge>{data.conclusive}/{data.planned} conclusive</Badge>
+    <div className="bar">{(dataset==="museum-v1" || dataset==="museum-v2") && <Badge>{dataset}</Badge>}
+      <Badge>{data.conclusive}/{data.planned} conclusive</Badge>
       <Badge>{data.inconclusive} inconclusive</Badge><Badge>{data.excluded_pairs} excluded pairs</Badge>
       <Badge>{data.unobserved} unobserved · {data.terminal_errors} errors</Badge></div>
     <div className="cols">{data.groups.map(group=><section className="rule" key={group.kind+group.variant}>

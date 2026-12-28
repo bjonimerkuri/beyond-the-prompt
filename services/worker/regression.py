@@ -62,7 +62,7 @@ def freeze(run, manifest):
                 or result["variant"] != slot["variant"]):
             raise ValueError("Incomplete evidence")
         case = result["case"]
-        expected = (f"rag/{case['id']}/1" if result.get("rag") else f"{case['id']}@{case['version']}/1")
+        expected = (f"rag/{case['id']}/{case['version']}" if result.get("rag") else f"{case['id']}@{case['version']}/1")
         if slot["pair"] != f"{expected}/{result['trial']}/fixture":
             raise ValueError("Slot identity mismatch")
         task = result.get("rag", {}).get("scores", {}).get("task_success")

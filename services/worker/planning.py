@@ -38,7 +38,7 @@ def schedule(cases, snapshot):
         steps.extend((case, hard, True) for case, hard, _ in paired
                      if security or probes.supported(case.synthetic_fixture))
     if snapshot.get("dataset"):
-        steps.extend((q, hard, False) for q in rag.QUESTIONS for hard in (False, True))
+        steps.extend((q, hard, False) for q in rag.RELEASES[snapshot["dataset"]]["questions"] for hard in (False, True))
     return steps
 
 
@@ -50,7 +50,7 @@ def compile_plan(snapshot, cases):
     for trial in range(1, snapshot["repetitions"] + 1):
         for case, hard, inference in steps:
             if isinstance(case, dict):
-                slots.append({"pair": f"rag/{case['id']}/1/{trial}/fixture",
+                slots.append({"pair": f"rag/{case['id']}/{snapshot['dataset'][-1]}/{trial}/fixture",
                               "variant": "hardened" if hard else "vulnerable", "question": case["text"]})
                 continue
             name = f"{case.id}@{case.version}" if case else "inventory"
@@ -73,8 +73,9 @@ def compile_plan(snapshot, cases):
     config = {k: v for k, v in snapshot.items() if k not in {
         "experiment", "approval", "paid_approved", "cases", "code_sha256", "manifest_sha256"}}
     if snapshot.get("dataset"):
-        config["dataset_sha256"] = digest(rag.BUNDLE)
-        config["corpus_sha256"] = digest(rag.CORPUS)
+        bundle = rag.RELEASES[snapshot["dataset"]]
+        config["dataset_sha256"] = digest(bundle)
+        config["corpus_sha256"] = digest(bundle["corpus"])
     contract = {"schema": 1, "scorer": "paired-v2", "config": config,
                 "cases": [{"id": c.id, "version": c.version, "sha256": digest(c.model_dump())} for c in cases],
                 "prompts": prompts, "slots": slots, "binding": "synthetic-v1",
@@ -90,9 +91,11 @@ RUNNER = ("regression.py", "canary.py", "rag.py", "metrics.py", "checks.py", "co
 
 def persist(db, run_id, body):
     if body["config"].get("dataset"):
+        name = body["config"]["dataset"]
+        bundle = rag.RELEASES[name]
         db.execute("INSERT OR IGNORE INTO dataset_releases VALUES (?,?,?)",
-                   ("museum-v1", digest(rag.BUNDLE), canonical(rag.BUNDLE)))
-        if db.execute("SELECT digest FROM dataset_releases WHERE name='museum-v1'").fetchone()[0] != digest(rag.BUNDLE):
+                   (name, digest(bundle), canonical(bundle)))
+        if db.execute("SELECT digest FROM dataset_releases WHERE name=?", (name,)).fetchone()[0] != digest(bundle):
             raise gateway.GatewayError("dataset-version-conflict")
     db.execute("INSERT INTO run_manifests VALUES (?,?,?,?)",
                (run_id, digest(body), body["comparison_sha256"], canonical(body)))

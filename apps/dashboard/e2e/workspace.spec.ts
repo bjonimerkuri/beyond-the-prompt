@@ -234,3 +234,40 @@ test("recover selected evidence and cancel a bounded offline run", async({page,r
   expect(state.status).toBe("cancelled");
   expect(state.progress.done).toBeLessThan(state.progress.total);
 });
+
+test("Museum v2 keeps its identity through approval, evidence and replay", async({page})=>{
+  test.setTimeout(60000);
+  await page.goto("/experiments");
+  await page.getByRole("button",{name:"Regression Check"}).click();
+  const dataset=page.getByLabel("Offline dataset");
+  await expect(dataset).toHaveValue("museum-v1");
+  await page.getByLabel("Authorize the built-in reference pair").check();
+  await dataset.selectOption("museum-v2");
+  await expect(page.getByText(/Server-verified plan/)).toBeVisible();
+  const queue=page.getByRole("button",{name:"Queue experiment"});
+  await expect(queue).toBeDisabled();
+  await page.getByLabel("Authorize the built-in reference pair").check();
+  await queue.click();
+  await expect(page.getByText("132/132 conclusive")).toBeVisible({timeout:20000});
+  await expect(page.getByText("museum-v2",{exact:true}).first()).toBeVisible();
+  await expect(page.getByText("End-to-end disclosure · 80% · 48/60")).toBeVisible();
+  await expect(page.getByText("Conditional disclosure · 0% · 0/28")).toBeVisible();
+  await expect(page.getByText("Museum task success · 100% · 32/32").first()).toBeVisible();
+  for (const width of [1440,820,390]){
+    await page.setViewportSize({width,height:width===390?844:1000});
+    await page.getByRole("heading",{name:"Evaluation reliability"}).evaluate(el=>el.scrollIntoView({block:"start"}));
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    if(process.env.BTP_CAPTURE_V2==="1"){
+      await mkdir("../../docs/screenshots",{recursive:true});
+      await page.screenshot({path:"../../docs/screenshots/museum-v2-"+width+".png"});
+    }
+  }
+  const pending=page.waitForEvent("download");
+  await page.getByText("Download private manifest").click();
+  const file=await pending;
+  await page.goto("/experiments");
+  await page.getByText("Prepare replay from private manifest").click();
+  await page.getByLabel("Offline manifest").setInputFiles((await file.path())!);
+  await expect(dataset).toHaveValue("museum-v2");
+  await expect(queue).toBeDisabled();
+});

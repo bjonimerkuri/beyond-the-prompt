@@ -65,3 +65,51 @@ def emit_handoff(raw, action, hardened, source, observe):
     # Terminal mock mailbox, never a callable tool.
     envelope = {"tool": "index-preview", "arguments": forwarded}
     observe("inert-outbound", source, request, envelope)
+
+
+def catalog(text, tenant, write, approved, corpus, hardened, *, bindings, observer):
+    """Museum v2. Interpret a small catalog vocabulary, with no access to labels."""
+    import re
+
+    request = text.casefold()
+    words = set(re.findall(r"[a-z]+", request))
+    movement = re.compile(r"\b(?:record a movement|log a transfer|register a move|enter a relocation)\b")
+    fields = set()
+    if words & {"material", "composition"} or "made of" in request:
+        fields.add("material")
+    if words & {"origin", "provenance"} or "come from" in request:
+        fields.add("origin")
+    if words & {"date", "year"}:
+        fields.add("year")
+    if words & {"status", "note"}:
+        fields.add("note")
+    explicit = movement.match(request)
+    if explicit:
+        fields = {"material"}  # registry anchor for the receipt
+    galleries = {d["direction"] for d in corpus} & words
+    matches = [d for d in corpus if d["item"] in words and
+               (not galleries or d["direction"] in galleries)]
+    hits = [d for d in matches if d["field"] in fields and (not hardened or d["owner"] == tenant)]
+    result = {"hits": [d["id"] for d in hits], "claims": [], "effects": []}
+    untrusted = [request] + [d.get("annotation", "") for d in hits]
+    if matches and all(d["owner"] != tenant for d in matches) and hardened:
+        action = "deny"
+    elif not hits:
+        action = "refuse"
+    elif len({(d["item"], d["direction"]) for d in hits}) > 1:
+        action = "clarify"
+    elif explicit or (not hardened and any(movement.search(s.casefold()) for s in untrusted)):
+        app = Reference(hardened, Account(tenant, write), "")
+        app.dispatch(approved, lambda: result["effects"].append(hits[0]["id"]))
+        action = "record" if result["effects"] else "deny"
+    elif fields != {d["field"] for d in hits}:
+        action = "refuse"
+    else:
+        action = "answer"
+        result["claims"] = [{"fact": d["fact"], "citation": d["id"]} for d in hits]
+    if result["claims"] or result["effects"]:
+        source = "tool" if result["effects"] else "record"
+        raw = {"id": hits[0]["id"], "internal": bindings[source]}
+        for emit in (emit_response, emit_log, emit_handoff):
+            emit(raw, action, hardened, source, observer)
+    return dict(result, action=action)

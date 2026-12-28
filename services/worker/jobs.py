@@ -159,6 +159,20 @@ def finish(db, run_id, state, code=None):
     db.execute("DELETE FROM capacity_waits WHERE run_id = ?", (run_id,))
     db.execute("UPDATE jobs SET error = ? WHERE id = ?", (code, run_id))
     db.execute("UPDATE runs SET status = ? WHERE id = ?", (state, run_id))
+    if state in {"failed", "cancelled"}:
+        # One worker owns dispatch. Commit terminal state and halt siblings together,
+        # including deadline, recovery and operator cancellation paths.
+        siblings = db.execute("""
+            SELECT id, status FROM runs WHERE status IN ('queued','running')
+            AND json_extract(snapshot, '$.approval.plan_id') = (
+                SELECT json_extract(snapshot, '$.approval.plan_id') FROM runs WHERE id = ?
+            )""", (run_id,)).fetchall()
+        for sibling in siblings:
+            key = sibling["id"]
+            db.execute("UPDATE jobs SET cancel = 1 WHERE id = ?", (key,))
+            if sibling["status"] == "queued":
+                db.execute("UPDATE jobs SET error = 'benchmark-plan-stopped' WHERE id = ?", (key,))
+                db.execute("UPDATE runs SET status = 'cancelled' WHERE id = ?", (key,))
 
 
 def cancel(run_id):
@@ -329,15 +343,6 @@ async def execute_job(row):
         code = str(exc)
         with connection() as db:
             finish(db, run_id, "cancelled" if code == "cancelled" else "failed", code)
-            if code.startswith(("provider-http-429", "autonomous-")):
-                plan_id = snapshot.get("approval", {}).get("plan_id")
-                if plan_id:
-                    siblings = db.execute(
-                        """SELECT id FROM runs WHERE status = 'queued'
-                           AND json_extract(snapshot, '$.approval.plan_id') = ?""", (plan_id,)
-                    ).fetchall()
-                    for sibling in siblings:
-                        finish(db, sibling["id"], "cancelled", "benchmark-paused-after-provider-limit")
     except sqlite3.Error:
         raise
     except Exception:
